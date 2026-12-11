@@ -1,0 +1,41 @@
+/* Dashboard shell: sidebar + topbar + content */
+.shell { display: grid; grid-template-columns: 250px 1fr; min-height: 100vh; }
+.sidebar { background: var(--c-primary); color: #e8f1f9; display: flex; flex-direction: column; padding: var(--space-4) var(--space-3); position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.brand { display: flex; align-items: center; gap: var(--space-2); font-weight: 800; font-size: 1.25rem; color: #fff; text-decoration: none; padding: var(--space-2) var(--space-3) var(--space-4); }
+.brand .icon, .brand [data-lucide] { color: #7fd6df; }
+.nav { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.nav a { display: flex; align-items: center; gap: var(--space-3); padding: .6rem var(--space-3); border-radius: var(--radius-sm); color: #d4e5f4; text-decoration: none; font-weight: 500; }
+.nav a:hover { background: rgba(255,255,255,.1); color: #fff; }
+.nav a[aria-current="page"] { background: rgba(255,255,255,.18); color: #fff; font-weight: 700; }
+.sidebar-foot { margin-block-start: auto; padding-block-start: var(--space-4); font-size: .8rem; color: #a9c7e2; }
+.main { display: flex; flex-direction: column; min-width: 0; }
+.topbar { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-5); background: var(--c-surface); border-bottom: 1px solid var(--c-border); position: sticky; top: 0; z-index: 20; }
+.topbar .title { font-weight: 700; font-size: 1.1rem; margin: 0; }
+.topbar .spacer { flex: 1; }
+.menu-toggle { display: none; }
+.content { padding: var(--space-5); flex: 1; }
+.content > section > h1 { margin-block-end: var(--space-4); }
+
+/* Stat cards */
+.stat { display: flex; gap: var(--space-4); align-items: center; }
+.stat .stat-icon { width: 2.75rem; height: 2.75rem; border-radius: 10px; display: grid; place-items: center; background: var(--c-primary-50); color: var(--c-primary); flex: none; }
+.stat .stat-icon.teal { background: var(--c-secondary-50); color: #0a6b75; }
+.stat .stat-icon.amber { background: var(--c-warning-bg); color: var(--c-warning); }
+.stat .stat-value { font-size: 1.65rem; font-weight: 800; line-height: 1.1; }
+.stat .stat-label { color: var(--c-muted); font-size: .875rem; }
+
+/* Notification bell */
+.bell { position: relative; }
+.bell .count { position: absolute; top: -4px; inset-inline-end: -4px; background: var(--c-error); color: #fff; border-radius: 999px; font-size: .7rem; min-width: 1.15rem; height: 1.15rem; display: grid; place-items: center; padding: 0 4px; }
+.dropdown { position: absolute; inset-inline-end: 0; top: calc(100% + 6px); width: min(360px, 92vw); background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--radius); box-shadow: var(--shadow-md); z-index: 50; max-height: 70vh; overflow-y: auto; }
+.dropdown .item { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--c-border); font-size: .9rem; }
+.dropdown .item.unread { background: var(--c-primary-50); }
+.dropdown .item:last-child { border-bottom: 0; }
+
+/* Kanban (laboratory) */
+.kanban { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(230px, 1fr); gap: var(--space-3); overflow-x: auto; padding-block-end: var(--space-2); }
+.kanban-col { background: #e9eff5; border-radius: var(--radius); padding: var(--space-3); min-height: 220px; }
+.kanban-col h3 { font-size: .9rem; display: flex; justify-content: space-between; margin-block-end: var(--space-3); }
+.kanban-card { background: #fff; border: 1px solid var(--c-border); border-radius: var(--radius-sm); padding: var(--space-3); margin-block-end: var(--space-2); box-shadow: var(--shadow-sm); }
+.kanban-col { max-height: 72vh; overflow-y: auto; align-self: start; min-width: 0; }
+.kanban-card .actions .btn { max-width: 100%; }

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' http://localhost:8000 http://127.0.0.1:8000; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="no-referrer">
+  <title data-i18n="auth.register_title">VIROCARE</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/auth.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body class="auth-page">
+  <a class="skip-link" href="#main-content" data-i18n="common.skip_to_content"></a>
+  <main id="main-content" class="card auth-card auth-card-wide" tabindex="-1">
+    <div class="brand-row">
+      <a class="brand-name" href="index.html"><i data-lucide="shield-plus" aria-hidden="true"></i>VIROCARE</a>
+      <div data-lang-select></div>
+    </div>
+    <h1 data-i18n="auth.register_title"></h1>
+    <form id="register-form" novalidate>
+      <fieldset class="field fieldset-plain">
+        <legend class="label" data-i18n="auth.role"></legend>
+        <div class="role-choice">
+          <label><input type="radio" name="role" value="patient" checked><i data-lucide="user-round" aria-hidden="true"></i><span data-i18n="roles.patient"></span></label>
+          <label><input type="radio" name="role" value="doctor"><i data-lucide="stethoscope" aria-hidden="true"></i><span data-i18n="roles.doctor"></span></label>
+          <label><input type="radio" name="role" value="lab"><i data-lucide="flask-conical" aria-hidden="true"></i><span data-i18n="roles.lab"></span></label>
+        </div>
+      </fieldset>
+      <p class="alert alert-info" id="approval-notice" hidden data-i18n="auth.approval_notice"></p>
+
+      <div class="form-grid">
+        <div class="field"><label for="full_name" data-i18n="auth.full_name"></label>
+          <input id="full_name" name="full_name" required minlength="2" maxlength="120" autocomplete="name"><span class="error-text" data-error-for="full_name"></span></div>
+        <div class="field"><label for="username" data-i18n="auth.username"></label>
+          <input id="username" name="username" required minlength="3" maxlength="50" autocomplete="username" autocapitalize="none" spellcheck="false"><span class="error-text" data-error-for="username"></span></div>
+      </div>
+      <div class="field"><label for="email" data-i18n="common.email"></label>
+        <input id="email" name="email" type="email" required autocomplete="email"><span class="error-text" data-error-for="email"></span></div>
+      <div class="field"><label for="password" data-i18n="auth.password"></label>
+        <input id="password" name="password" type="password" required minlength="10" maxlength="72" autocomplete="new-password">
+        <span class="hint" data-i18n="auth.password_hint"></span><span class="error-text" data-error-for="password"></span></div>
+
+      <div data-roles="patient" class="form-grid">
+        <div class="field"><label for="birth_year" data-i18n="auth.birth_year"></label>
+          <input id="birth_year" name="birth_year" type="number" min="1900" max="2100" step="1"><span class="error-text" data-error-for="birth_year"></span></div>
+        <div class="field"><label for="gender" data-i18n="auth.gender"></label>
+          <select id="gender" name="gender"><option value=""></option>
+            <option value="male" data-i18n="auth.gender_male"></option><option value="female" data-i18n="auth.gender_female"></option><option value="other" data-i18n="auth.gender_other"></option></select>
+          <span class="error-text" data-error-for="gender"></span></div>
+      </div>
+      <div data-roles="doctor" class="form-grid" hidden>
+        <div class="field"><label for="specialty" data-i18n="auth.specialty"></label>
+          <input id="specialty" name="specialty" required minlength="2" maxlength="100"><span class="error-text" data-error-for="specialty"></span></div>
+        <div class="field"><label for="license_number" data-i18n="auth.license_number"></label>
+          <input id="license_number" name="license_number" required minlength="3" maxlength="50" class="ltr"><span class="error-text" data-error-for="license_number"></span></div>
+      </div>
+      <div data-roles="lab" hidden>
+        <div class="field"><label for="lab_name" data-i18n="auth.lab_name"></label>
+          <input id="lab_name" name="lab_name" required minlength="2" maxlength="150"><span class="error-text" data-error-for="lab_name"></span></div>
+        <div class="field"><label for="address" data-i18n="auth.address"></label>
+          <input id="address" name="address" required minlength="3" maxlength="255" autocomplete="street-address"><span class="error-text" data-error-for="address"></span></div>
+        <div class="field"><label for="services" data-i18n="auth.services"></label>
+          <textarea id="services" name="services" rows="2" maxlength="1000"></textarea><span class="error-text" data-error-for="services"></span></div>
+      </div>
+      <div data-roles="patient lab" class="field"><label for="phone" data-i18n="common.phone"></label>
+        <input id="phone" name="phone" type="tel" maxlength="30" autocomplete="tel" class="ltr"><span class="error-text" data-error-for="phone"></span></div>
+
+      <div class="alert alert-error" data-form-error hidden role="alert"></div>
+      <button class="btn btn-block" type="submit"><span data-i18n="auth.submit_register"></span></button>
+    </form>
+    <p class="auth-foot"><span data-i18n="auth.have_account"></span> <a href="login.html" data-i18n="nav.login"></a></p>
+    <p class="auth-foot"><a href="index.html" data-i18n="auth.back_home"></a></p>
+  </main>
+  <script src="vendor/lucide.min.js"></script>
+  <script type="module" src="js/register.js"></script>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' http://localhost:8000 http://127.0.0.1:8000; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="no-referrer">
+  <title data-i18n="landing.title">VIROCARE</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/auth.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content" data-i18n="common.skip_to_content"></a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="index.html"><i data-lucide="shield-plus" aria-hidden="true"></i>VIROCARE</a>
+      <nav class="site-nav" data-i18n-aria-label="common.navigation">
+        <a href="#features" data-i18n="nav.features"></a>
+        <a href="#articles" data-i18n="nav.articles"></a>
+        <a href="#qa" data-i18n="nav.qa"></a>
+        <a href="#labs" data-i18n="nav.laboratories"></a>
+        <a href="#videos" data-i18n="nav.videos"></a>
+        <a href="#about" data-i18n="nav.about"></a>
+      </nav>
+      <div data-lang-select></div>
+      <a class="btn btn-secondary btn-sm" href="login.html" data-i18n="nav.login"></a>
+      <a class="btn btn-sm" href="register.html" data-i18n="nav.register"></a>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <section class="hero">
+      <div class="container stack">
+        <h1 data-i18n="landing.hero_title"></h1>
+        <p data-i18n="landing.hero_text"></p>
+        <div class="row">
+          <a class="btn btn-teal" href="register.html" data-i18n="landing.cta_register"></a>
+          <a class="btn btn-secondary" href="#qa" data-i18n="landing.cta_ask"></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section"><div class="container">
+      <h2 data-i18n="landing.intro_title"></h2>
+      <p data-i18n="landing.intro_text"></p>
+      <p class="disclaimer" data-i18n="landing.disclaimer"></p>
+    </div></section>
+
+    <section id="features" class="section section-alt"><div class="container">
+      <h2 data-i18n="landing.features_title"></h2>
+      <div class="grid cols-3">
+        <div class="feature"><div class="stat-icon"><i data-lucide="lock" aria-hidden="true"></i></div><h3 data-i18n="landing.f_access_title"></h3><p class="muted" data-i18n="landing.f_access_text"></p></div>
+        <div class="feature"><div class="stat-icon"><i data-lucide="eye-off" aria-hidden="true"></i></div><h3 data-i18n="landing.f_privacy_title"></h3><p class="muted" data-i18n="landing.f_privacy_text"></p></div>
+        <div class="feature"><div class="stat-icon"><i data-lucide="flask-conical" aria-hidden="true"></i></div><h3 data-i18n="landing.f_requests_title"></h3><p class="muted" data-i18n="landing.f_requests_text"></p></div>
+        <div class="feature"><div class="stat-icon"><i data-lucide="file-check" aria-hidden="true"></i></div><h3 data-i18n="landing.f_results_title"></h3><p class="muted" data-i18n="landing.f_results_text"></p></div>
+        <div class="feature"><div class="stat-icon"><i data-lucide="calendar-check" aria-hidden="true"></i></div><h3 data-i18n="landing.f_appointments_title"></h3><p class="muted" data-i18n="landing.f_appointments_text"></p></div>
+        <div class="feature"><div class="stat-icon"><i data-lucide="stethoscope" aria-hidden="true"></i></div><h3 data-i18n="landing.f_space_title"></h3><p class="muted" data-i18n="landing.f_space_text"></p></div>
+      </div>
+    </div></section>
+
+    <section id="articles" class="section"><div class="container">
+      <h2 data-i18n="landing.articles_title"></h2>
+      <p class="muted" data-i18n="landing.articles_text"></p>
+      <div id="articles-list"></div>
+    </div></section>
+
+    <section id="qa" class="section section-alt"><div class="container">
+      <h2 data-i18n="qa.title"></h2>
+      <p data-i18n="qa.intro"></p>
+      <div class="grid cols-2">
+        <div class="card" id="ask-card">
+          <form id="ask-form" class="stack" novalidate>
+            <div class="field">
+              <label for="q-text" data-i18n="qa.question_label"></label>
+              <textarea id="q-text" name="text" rows="4" required minlength="10" maxlength="1000"></textarea>
+              <span class="hint" data-i18n="qa.question_hint"></span>
+              <span class="error-text" data-error-for="text"></span>
+            </div>
+            <div class="field">
+              <label for="q-cat" data-i18n="qa.category_label"></label>
+              <select id="q-cat" name="category">
+                <option value="general" data-i18n="qa.cat_general"></option>
+                <option value="hiv" data-i18n="qa.cat_hiv"></option>
+                <option value="hbv" data-i18n="qa.cat_hbv"></option>
+                <option value="hcv" data-i18n="qa.cat_hcv"></option>
+              </select>
+            </div>
+            <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
+            <p class="disclaimer" data-i18n="qa.privacy_notice"></p>
+            <div class="alert alert-error" data-form-error hidden role="alert"></div>
+            <button class="btn" type="submit"><i data-lucide="send" aria-hidden="true"></i><span data-i18n="qa.submit"></span></button>
+          </form>
+        </div>
+        <div class="card">
+          <h3 data-i18n="qa.track_title"></h3>
+          <form id="track-form" class="stack" novalidate>
+            <div class="field">
+              <label for="t-token" data-i18n="qa.track_label"></label>
+              <input id="t-token" name="token" class="ltr" required autocomplete="off" spellcheck="false" maxlength="64">
+              <span class="error-text" data-error-for="token"></span>
+            </div>
+            <div class="alert alert-error" data-form-error hidden role="alert"></div>
+            <button class="btn btn-secondary" type="submit"><i data-lucide="search" aria-hidden="true"></i><span data-i18n="qa.track_submit"></span></button>
+          </form>
+          <div id="track-result" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="card-header mt-6">
+        <h3 data-i18n="qa.answered_title"></h3>
+        <div class="field field-flush"><label class="sr-only" for="qa-filter" data-i18n="qa.category_label"></label>
+          <select id="qa-filter">
+            <option value="" data-i18n="qa.all_categories"></option>
+            <option value="general" data-i18n="qa.cat_general"></option>
+            <option value="hiv" data-i18n="qa.cat_hiv"></option>
+            <option value="hbv" data-i18n="qa.cat_hbv"></option>
+            <option value="hcv" data-i18n="qa.cat_hcv"></option>
+          </select></div>
+      </div>
+      <div id="qa-list"></div>
+    </div></section>
+
+    <section id="labs" class="section"><div class="container">
+      <h2 data-i18n="landing.labs_title"></h2>
+      <p class="muted" data-i18n="landing.labs_text"></p>
+      <div id="labs-list"></div>
+    </div></section>
+
+    <section id="videos" class="section section-alt"><div class="container">
+      <h2 data-i18n="landing.videos_title"></h2>
+      <div id="videos-list"></div>
+    </div></section>
+
+    <section id="about" class="section"><div class="container">
+      <h2 data-i18n="landing.about_title"></h2>
+      <p data-i18n="landing.about_text"></p>
+    </div></section>
+  </main>
+
+  <footer class="site-footer"><div class="container"><span data-i18n="landing.footer"></span></div></footer>
+  <script src="vendor/lucide.min.js"></script>
+  <script type="module" src="js/landing.js"></script>
+</body>
+</html>

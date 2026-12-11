@@ -1,0 +1,25 @@
+VIROCARE - how to run it on Windows
+====================================
+
+1. Extract the whole .zip file to a normal folder (for example C:\virocare). Do not run it from inside the zip.
+2. Double-click  start_virocare.bat
+   - First time: it installs Python 3.12 (only if you do not have Python 3.11-3.13), creates a private
+     environment in the .venv folder, installs the packages, creates the configuration (.env) with a random
+     secret, creates the database, inserts SYNTHETIC demo data, starts the servers and opens the browser.
+   - Needs an internet connection the first time only. No administrator rights needed.
+   - Next times: it only checks and starts (a few seconds).
+3. The site opens at  http://127.0.0.1:5500/index.html
+   Demo accounts and the shared password are in  demo_accounts.txt  (created on the first run).
+4. To stop: press Ctrl+C in the black window (answer Y if asked) or close it.
+   If something stays running:  stop_virocare.bat
+
+Useful options (run from a terminal in this folder):
+   start_virocare.bat --no-browser     do not open the browser
+   start_virocare.bat --check          start, self-test, stop (prints PASS/FAIL lines)
+   start_virocare.bat --reseed         WIPE the database and insert fresh demo data
+
+Problems?
+   - "port already in use": another program uses port 8000 or 5500. Close it, or run stop_virocare.bat.
+   - Antivirus / company proxy blocks the downloads: install Python 3.12 yourself from python.org, run again.
+   - Logs: the "logs" folder (api.log, web.log).
+   - This is an academic prototype with synthetic data. Do not store real patient data in it.
