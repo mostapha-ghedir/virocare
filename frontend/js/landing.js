@@ -19,28 +19,33 @@ function section(containerId, loader, render, emptyKey) {
 document.addEventListener('virocare:languagechange', () => sections.forEach((run) => run()));
 
 // ---------------------------------------------------------------- articles
+const excerpt = (text, max = 150) => { const clean = String(text || '').replace(/\s+/g, ' ').trim(); return clean.length > max ? `${clean.slice(0, max).trimEnd()}…` : clean; };
 section('articles-list', () => api.publicGet('/api/public/content').then((rows) => rows.filter((r) => !r.video_url)),
-  (items) => h('div', { class: 'grid cols-3' }, items.map((a) => h('article', { class: 'card stack' },
-    h('div', {}, h('span', { class: 'badge badge-teal', ...(CATEGORY_KEYS.has(a.category) ? { i18n: `landing.cat_${a.category}` } : {}) }, CATEGORY_KEYS.has(a.category) ? null : a.category)),
+  (items) => h('div', { class: 'grid cols-3' }, items.map((a) => h('article', { class: 'card article-card' },
+    h('div', { class: 'card-meta' },
+      h('span', { class: 'badge badge-teal', ...(CATEGORY_KEYS.has(a.category) ? { i18n: `landing.cat_${a.category}` } : {}) }, CATEGORY_KEYS.has(a.category) ? null : a.category),
+      a.created_at ? h('span', { class: 'post-meta' }, bdi(formatDate(a.created_at))) : null),
     h('h3', {}, pick(a, 'title')),
+    h('p', { class: 'excerpt' }, excerpt(pick(a, 'content'))),
     h('details', {}, h('summary', { i18n: 'landing.read_more' }), h('p', { class: 'prewrap' }, pick(a, 'content')))))));
 
 // ---------------------------------------------------------------- laboratories
 const osm = (lat, lon) => `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=16/${lat}/${lon}`;
 section('labs-list', () => api.publicGet('/api/public/labs'),
-  (labs) => h('div', { class: 'grid cols-3' }, labs.map((lab) => h('div', { class: 'card stack' },
+  (labs) => h('div', { class: 'grid laboratory-grid' }, labs.map((lab) => h('article', { class: 'card stack laboratory-card' },
     h('h3', {}, icon('flask-conical'), ' ', lab.lab_name),
-    h('div', {}, icon('map-pin'), ' ', h('strong', { i18n: 'landing.address' }), ': ', lab.address),
-    lab.phone ? h('div', {}, icon('phone'), ' ', h('span', { class: 'ltr' }, lab.phone)) : null,
-    lab.services ? h('div', {}, h('strong', { i18n: 'landing.services' }), ': ', lab.services) : null,
+    h('div', { class: 'lab-line' }, icon('map-pin'), h('span', {}, h('strong', { i18n: 'landing.address' }), ': ', lab.address)),
+    lab.phone ? h('div', { class: 'lab-line' }, icon('phone'), h('span', { class: 'ltr' }, lab.phone)) : null,
+    lab.services ? h('div', { class: 'lab-line' }, icon('list-checks'), h('span', {}, h('strong', { i18n: 'landing.services' }), ': ', lab.services)) : null,
     // A map link is shown only when the laboratory registered real coordinates (nothing is invented).
     typeof lab.latitude === 'number' && typeof lab.longitude === 'number'
       ? h('a', { href: osm(lab.latitude, lab.longitude), target: '_blank', rel: 'noopener noreferrer', i18n: 'landing.open_map' }) : null))));
 
 // ---------------------------------------------------------------- videos (official external pages)
 section('videos-list', () => api.publicGet('/api/public/videos'),
-  (videos) => h('div', { class: 'grid cols-3' }, videos.map((v) => h('div', { class: 'card link-card' },
-    h('h3', {}, icon('play'), ' ', pick(v, 'title')),
+  (videos) => h('div', { class: 'grid cols-3 videos-grid' }, videos.map((v) => h('article', { class: 'card link-card video-card' },
+    h('div', { class: 'video-thumb', 'aria-hidden': 'true' }, icon('play-circle')),
+    h('h3', {}, pick(v, 'title')),
     h('span', { class: 'muted ltr' }, new URL(v.video_url).hostname),
     h('a', { class: 'btn btn-secondary btn-sm', href: v.video_url, target: '_blank', rel: 'noopener noreferrer' },
       icon('external-link'), h('span', { i18n: 'landing.watch_video' })),
@@ -54,12 +59,16 @@ const byline = (q) => (q.answered_by_name
   : [t('qa.answered_anonymous')]);
 async function loadAnswered() {
   await renderAsync(qaList, () => api.publicGet('/api/public/questions', { category: filter.value }),
-    (rows) => h('div', {}, rows.map((q) => h('article', { class: 'card qa-card' },
-      h('div', { class: 'row' }, h('span', { class: 'badge badge-teal', i18n: `qa.cat_${q.category}` }),
+    // Return cards directly. An unnecessary wrapper here used to combine with the
+    // generic section-card sizing rule and made the vertical flow dependent on a
+    // nested grid item's intrinsic height.
+    (rows) => rows.map((q) => h('article', { class: 'card qa-card' },
+      h('div', { class: 'qa-card-topline' },
+        h('span', { class: 'badge badge-teal', i18n: `qa.cat_${q.category}` }),
         h('span', { class: 'badge' }, q.language.toUpperCase())),
-      h('h4', { class: 'prewrap', lang: q.language, dir: q.language === 'ar' ? 'rtl' : 'ltr' }, q.text),
-      h('p', { class: 'prewrap', lang: q.language, dir: q.language === 'ar' ? 'rtl' : 'ltr' }, q.answer),
-      h('p', { class: 'muted' }, ...byline(q), ' · ', bdi(formatDate(q.answered_at)))))));
+      h('h4', { class: 'qa-card-question prewrap', lang: q.language, dir: q.language === 'ar' ? 'rtl' : 'ltr' }, q.text),
+      h('p', { class: 'qa-card-answer prewrap', lang: q.language, dir: q.language === 'ar' ? 'rtl' : 'ltr' }, q.answer),
+      h('footer', { class: 'qa-card-meta muted' }, ...byline(q), ' · ', bdi(formatDate(q.answered_at))))));
 }
 filter.addEventListener('change', loadAnswered);
 document.addEventListener('virocare:languagechange', loadAnswered);

@@ -29,7 +29,8 @@
     "prototype_notice": "Academic prototype. Synthetic data only. Not a medical device.",
     "created_at": "Created",
     "show_values": "Show values",
-    "edit": "Edit"
+    "edit": "Edit",
+    "breadcrumb": "Breadcrumb"
   },
   "nav": {
     "home": "Home",
@@ -95,7 +96,18 @@
     "register_pending_approval": "Account created. An administrator must approve it before you can log in.",
     "session_expired": "Your session has expired. Please log in again.",
     "approval_notice": "Doctor and laboratory accounts must be approved by an administrator before the first login.",
-    "back_home": "Back to home"
+    "back_home": "Back to home",
+    "show_password": "Show password",
+    "hide_password": "Hide password",
+    "login_sub": "Welcome back. Sign in to continue to your workspace.",
+    "register_sub": "Choose your role. Doctor and laboratory accounts are verified by an administrator.",
+    "aside_title": "Health information, shared with care.",
+    "aside_p1": "Role-based access: everyone sees only what they are allowed to see.",
+    "aside_p2": "Laboratories work with a pseudonymous patient code.",
+    "aside_p3": "Results reach the patient only after the doctor releases them.",
+    "role_patient_desc": "Follow appointments and released results",
+    "role_doctor_desc": "Manage patients, requests and results",
+    "role_lab_desc": "Process requests and enter results"
   },
   "roles": {
     "admin": "Administrator",
@@ -300,7 +312,25 @@
     "cat_hbv": "Hepatitis B",
     "cat_hcv": "Hepatitis C",
     "cat_monitoring": "Monitoring",
-    "cat_privacy": "Privacy"
+    "cat_privacy": "Privacy",
+    "eyebrow": "HIV · Hepatitis B · Hepatitis C",
+    "trust_languages": "French, Arabic and English",
+    "flow_title": "How it works",
+    "flow_text": "One controlled path, from the doctor's request to the patient's result.",
+    "flow_1_title": "The doctor sends a request",
+    "flow_1_text": "For a followed patient, to an approved laboratory.",
+    "flow_2_title": "The laboratory analyses and validates",
+    "flow_2_text": "Results are entered, validated, then sent to the doctor.",
+    "flow_3_title": "The doctor releases the result",
+    "flow_3_text": "Nothing is visible to the patient before this step.",
+    "flow_4_title": "The patient reads it",
+    "flow_4_text": "With clear charts and no diagnostic interpretation.",
+    "qa_public_note": "Only questions answered by a doctor are made public, never your identity.",
+    "footer_tagline": "A secure collaboration platform for HIV, hepatitis B and C follow-up.",
+    "footer_platform": "Platform",
+    "footer_resources": "Resources",
+    "footer_access": "Access",
+    "footer_academic": "Academic prototype: synthetic data only, not a medical device."
   },
   "qa": {
     "title": "Ask a doctor",
@@ -351,7 +381,23 @@
     "cancel_confirm": "Cancel this appointment?",
     "cancelled_ok": "Appointment cancelled.",
     "empty": "No appointments yet.",
-    "doctor_intro": "An appointment is final only when you AND the laboratory confirm the same date. Changing the date cancels the other party's confirmation."
+    "doctor_intro": "An appointment is final only when you AND the laboratory confirm the same date. Changing the date cancels the other party's confirmation.",
+    "confirmed": "Confirmed",
+    "awaiting": "Awaiting",
+    "help": {
+      "pending": "Waiting for a date to be proposed or confirmed.",
+      "confirmed_by_lab": "The laboratory confirmed this date. Waiting for the doctor.",
+      "confirmed_by_doctor": "The doctor confirmed this date. Waiting for the laboratory.",
+      "finalized": "Final: the doctor and the laboratory confirmed the same date.",
+      "cancelled": "This appointment was cancelled."
+    },
+    "status_guide": "What each status means",
+    "flow_1": "A date is proposed",
+    "flow_1_text": "The doctor or the laboratory proposes a date.",
+    "flow_2": "Both parties confirm",
+    "flow_2_text": "The doctor and the laboratory must each confirm the same date.",
+    "flow_3": "The appointment is final",
+    "flow_3_text": "Changing the date cancels the other party's confirmation."
   },
   "settings": {
     "account": "My account",
@@ -451,7 +497,13 @@
     "release_confirm": "Send this result to your patient? They will be able to see it immediately.",
     "released_ok": "Result sent to the patient.",
     "released": "Sent to patient",
-    "not_released": "Not sent to patient"
+    "not_released": "Not sent to patient",
+    "flow_1": "Laboratory transmits",
+    "flow_1_text": "A validated result reaches the prescribing doctor.",
+    "flow_2": "The doctor releases",
+    "flow_2_text": "Only the doctor decides when the patient can see it.",
+    "flow_3": "Patient can read it",
+    "flow_3_text": "Visible in the patient space once released."
   },
   "lab": {
     "main_note": "You are signed in with the main laboratory account: you can validate, transmit, correct and cancel.",
@@ -507,7 +559,16 @@
     "tech_empty": "No technician account yet.",
     "tech_status_ok": "Account updated.",
     "activate": "Activate",
-    "deactivate": "Deactivate"
+    "deactivate": "Deactivate",
+    "perm_title": "Who can do what",
+    "perm_main_title": "Main laboratory account",
+    "perm_tech_title": "Technician account",
+    "perm_advance": "Move requests forward",
+    "perm_enter": "Enter result values",
+    "perm_validate": "Validate results",
+    "perm_transmit": "Send results to the doctor",
+    "perm_correct": "Correct validated results",
+    "perm_manage": "Manage technician accounts"
   },
   "patient": {
     "new_appointment": "Request an appointment",
@@ -525,7 +586,11 @@
     "ov_open": "Appointments in progress",
     "ov_results": "Results received",
     "ov_latest": "Latest results",
-    "privacy_note": "Laboratories only see a pseudonymous code instead of your name, and every access to your data is logged."
+    "privacy_note": "Laboratories only see a pseudonymous code instead of your name, and every access to your data is logged.",
+    "welcome_title": "Welcome, {name}",
+    "welcome_text": "Here is a summary of your appointments and of the results your doctor has released.",
+    "ov_next_none": "No confirmed appointment yet.",
+    "ov_resources_text": "Reliable information about HIV and hepatitis, chosen by the platform administration."
   },
   "admin": {
     "st_patients": "Patients",

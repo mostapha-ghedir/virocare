@@ -3,7 +3,7 @@ import { badge, confirmDialog, dataTable, h, icon, initDashboard, mount, openDia
 import { renderResultCharts } from './charts.js';
 import { field, formDialog, text } from './ui_forms.js';
 import { formatDate, formatDateTime, getLanguage, t } from './i18n.js';
-import { appointmentsTable, btn, ltr, resultInline, resultList, settingsSection, testLabel, toIso } from './sections.js';
+import { appointmentsTable, statusGuide, btn, ltr, resultInline, resultList, settingsSection, testLabel, toIso } from './sections.js';
 
 const pick = (item, base) => item[`${base}_${getLanguage()}`] || item[`${base}_fr`] || '';
 
@@ -27,7 +27,7 @@ async function appointmentsSection(container) {
   const holder = h('div');
   const load = () => renderAsync(holder, () => api.get('/api/patient/appointments'), (rows) => appointmentsTable(rows, 'patient', load), { emptyKey: 'patient.no_appointments' });
   mount(container, h('div', { class: 'stack' }, h('p', { class: 'muted', i18n: 'patient.appointments_intro' }),
-    h('div', { class: 'toolbar' }, btn('patient.new_appointment', () => requestDialog(load), { kind: 'primary', iconName: 'calendar-plus', small: false })), holder));
+    h('div', { class: 'toolbar' }, btn('patient.new_appointment', () => requestDialog(load), { kind: 'primary', iconName: 'calendar-plus', small: false })), holder, statusGuide()));
   await load();
 }
 
@@ -49,7 +49,7 @@ async function historySection(container) {
   await renderAsync(container, () => api.get('/api/patient/results'), (rows) => {
     const charts = h('div', { class: 'grid cols-2', id: 'history-charts' });
     queueMicrotask(() => renderResultCharts(charts, rows));
-    return h('div', { class: 'stack' }, h('p', { class: 'muted', i18n: 'patient.history_intro' }), charts, h('h3', { i18n: 'nav.results' }), resultsTable([...rows].reverse()),
+    return h('div', { class: 'stack' }, h('p', { class: 'muted', i18n: 'patient.history_intro' }), h('h2', { class: 'sr-only', i18n: 'nav.history' }), charts, h('h2', { i18n: 'nav.results' }), resultsTable([...rows].reverse()),
       h('p', { class: 'disclaimer', i18n: 'patient.not_a_diagnosis' }));
   }, { emptyKey: 'patient.no_results' });
 }
@@ -62,9 +62,9 @@ async function resourcesSection(container) {
     return h('div', { class: 'stack' },
       h('div', { class: 'row' }, h('a', { class: 'btn btn-secondary', href: 'index.html#qa' }, icon('message-circle-question'), h('span', { i18n: 'landing.cta_ask' }))),
       h('div', { class: 'grid cols-2' }, articles.map((a) => h('article', { class: 'card stack' },
-        h('span', { class: 'badge badge-teal' }, a.category), h('h3', {}, pick(a, 'title')),
+        h('span', { class: 'badge badge-teal' }, a.category), h('h2', {}, pick(a, 'title')),
         h('details', {}, h('summary', { i18n: 'landing.read_more' }), h('p', { class: 'prewrap' }, pick(a, 'content')))))),
-      videos.length ? h('h3', { i18n: 'landing.videos_title' }) : null,
+      videos.length ? h('h2', { i18n: 'landing.videos_title' }) : null,
       h('div', { class: 'grid cols-3' }, videos.map((v) => h('div', { class: 'card link-card' }, h('strong', {}, pick(v, 'title')),
         h('a', { class: 'btn btn-secondary btn-sm', href: v.video_url, target: '_blank', rel: 'noopener noreferrer' }, icon('external-link'), h('span', { i18n: 'landing.watch_video' })),
         h('span', { class: 'muted', i18n: 'landing.external_notice' })))));
@@ -72,20 +72,23 @@ async function resourcesSection(container) {
 }
 
 // ================================================================ overview
-async function overviewSection(container) {
+async function overviewSection(container, ctx) {
   await renderAsync(container, async () => ({ appointments: await api.get('/api/patient/appointments'), results: await api.get('/api/patient/results') }), ({ appointments, results }) => {
     const upcoming = appointments.filter((a) => a.status === 'finalized' && new Date(a.confirmed_date) > new Date()).sort((a, b) => new Date(a.confirmed_date) - new Date(b.confirmed_date))[0];
     const open = appointments.filter((a) => !['cancelled', 'finalized'].includes(a.status));
     const latest = [...results].reverse().slice(0, 3);
     return h('div', { class: 'stack' },
+      h('div', { class: 'welcome' }, h('h2', { i18n: 'patient.welcome_title', i18nParams: { name: ctx.user.username } }), h('p', { class: 'muted', i18n: 'patient.welcome_text' })),
       h('div', { class: 'grid cols-3' },
         statCard({ iconName: 'calendar-check', value: upcoming ? formatDate(upcoming.confirmed_date) : '—', labelKey: 'patient.ov_next' }),
         statCard({ iconName: 'hourglass', value: open.length, labelKey: 'patient.ov_open', tone: 'amber' }),
         statCard({ iconName: 'file-check', value: results.length, labelKey: 'patient.ov_results', tone: 'teal' })),
-      upcoming ? h('div', { class: 'card' }, h('h2', { i18n: 'patient.ov_next' }),
-        h('p', {}, h('strong', {}, formatDateTime(upcoming.confirmed_date)), ' · ', upcoming.doctor_name, ' · ', upcoming.lab_name)) : null,
+      h('div', { class: 'card' }, h('h2', { i18n: 'patient.ov_next' }),
+        upcoming ? h('p', {}, h('strong', {}, formatDateTime(upcoming.confirmed_date)), ' · ', upcoming.doctor_name, ' · ', upcoming.lab_name) : h('p', { class: 'muted', i18n: 'patient.ov_next_none' })),
       h('div', { class: 'card' }, h('div', { class: 'card-header' }, h('h2', { i18n: 'patient.ov_latest' }), h('a', { class: 'btn btn-secondary btn-sm', href: '#results', i18n: 'nav.results' })),
         latest.length ? resultsTable(latest) : h('p', { class: 'muted', i18n: 'patient.no_results' })),
+      h('div', { class: 'card row between' }, h('div', {}, h('h2', { i18n: 'nav.resources' }), h('p', { class: 'muted', i18n: 'patient.ov_resources_text' })),
+        h('a', { class: 'btn btn-secondary', href: '#resources' }, icon('book-open'), h('span', { i18n: 'nav.resources' }))),
       h('p', { class: 'disclaimer', i18n: 'patient.privacy_note' }));
   }, { isEmpty: () => false });
 }

@@ -1,0 +1,16 @@
+/* Developer style guide only. */
+.sg-section { display: grid; gap: var(--space-3); }
+.sg-section > h2 { margin: var(--space-5) 0 0; padding-block-end: .4rem; border-block-end: 1px solid var(--color-border); }
+.sg-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-3); }
+.sg-swatch { display: grid; gap: .25rem; font-size: var(--text-xs); }
+.sg-swatch i { display: block; height: 48px; border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+.sg-swatch code { color: var(--color-text-muted); direction: ltr; text-align: start; }
+.sg-primary { background: var(--color-primary); } .sg-secondary { background: var(--color-secondary); } .sg-accent { background: var(--color-accent); }
+.sg-bg { background: var(--color-bg); } .sg-surface { background: var(--color-surface); } .sg-border { background: var(--color-border); }
+.sg-text { background: var(--color-text); } .sg-muted { background: var(--color-text-muted); }
+.sg-success { background: var(--color-success); } .sg-warning { background: var(--color-warning); } .sg-danger { background: var(--color-danger); }
+.sg-type > * { margin: 0; }
+.sg-d { font-size: var(--text-display); font-weight: 680; letter-spacing: var(--tracking-display); line-height: 1.1; }
+.sg-xl { font-size: var(--text-xl); font-weight: 650; } .sg-md { font-size: var(--text-md); } .sg-sm { font-size: var(--text-sm); } .sg-xs { font-size: var(--text-xs); }
+.sg-disabled { opacity: .5; }
+@media (max-width: 760px) { .topbar > .muted { display: none; } }

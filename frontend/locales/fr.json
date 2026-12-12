@@ -29,7 +29,8 @@
     "prototype_notice": "Prototype académique. Données synthétiques uniquement. Ce n'est pas un dispositif médical.",
     "created_at": "Créé le",
     "show_values": "Afficher les valeurs",
-    "edit": "Modifier"
+    "edit": "Modifier",
+    "breadcrumb": "Fil d'Ariane"
   },
   "nav": {
     "home": "Accueil",
@@ -95,7 +96,18 @@
     "register_pending_approval": "Compte créé. Un administrateur doit l'approuver avant votre première connexion.",
     "session_expired": "Votre session a expiré. Veuillez vous reconnecter.",
     "approval_notice": "Les comptes médecin et laboratoire doivent être approuvés par un administrateur avant la première connexion.",
-    "back_home": "Retour à l'accueil"
+    "back_home": "Retour à l'accueil",
+    "show_password": "Afficher le mot de passe",
+    "hide_password": "Masquer le mot de passe",
+    "login_sub": "Bon retour. Connectez-vous pour accéder à votre espace.",
+    "register_sub": "Choisissez votre rôle. Les comptes médecin et laboratoire sont vérifiés par un administrateur.",
+    "aside_title": "L'information de santé, partagée avec rigueur.",
+    "aside_p1": "Accès par rôle : chacun ne voit que ce qui lui est autorisé.",
+    "aside_p2": "Les laboratoires travaillent avec un code patient pseudonymisé.",
+    "aside_p3": "Les résultats n'atteignent le patient qu'après leur communication par le médecin.",
+    "role_patient_desc": "Suivre rendez-vous et résultats communiqués",
+    "role_doctor_desc": "Gérer patients, demandes et résultats",
+    "role_lab_desc": "Traiter les demandes et saisir les résultats"
   },
   "roles": {
     "admin": "Administrateur",
@@ -300,7 +312,25 @@
     "cat_hbv": "Hépatite B",
     "cat_hcv": "Hépatite C",
     "cat_monitoring": "Suivi",
-    "cat_privacy": "Confidentialité"
+    "cat_privacy": "Confidentialité",
+    "eyebrow": "VIH · Hépatite B · Hépatite C",
+    "trust_languages": "Français, arabe et anglais",
+    "flow_title": "Comment ça marche",
+    "flow_text": "Un parcours contrôlé, de la demande du médecin au résultat du patient.",
+    "flow_1_title": "Le médecin envoie une demande",
+    "flow_1_text": "Pour un patient suivi, vers un laboratoire approuvé.",
+    "flow_2_title": "Le laboratoire analyse et valide",
+    "flow_2_text": "Les résultats sont saisis, validés puis transmis au médecin.",
+    "flow_3_title": "Le médecin communique le résultat",
+    "flow_3_text": "Rien n'est visible pour le patient avant cette étape.",
+    "flow_4_title": "Le patient la consulte",
+    "flow_4_text": "Avec des graphiques clairs, sans interprétation diagnostique.",
+    "qa_public_note": "Seules les questions traitées par un médecin sont publiées, jamais votre identité.",
+    "footer_tagline": "Plateforme collaborative sécurisée pour le suivi du VIH et des hépatites B et C.",
+    "footer_platform": "Plateforme",
+    "footer_resources": "Ressources",
+    "footer_access": "Accès",
+    "footer_academic": "Prototype académique : données synthétiques uniquement, pas un dispositif médical."
   },
   "qa": {
     "title": "Posez votre question à un médecin",
@@ -351,7 +381,23 @@
     "cancel_confirm": "Annuler ce rendez-vous ?",
     "cancelled_ok": "Rendez-vous annulé.",
     "empty": "Aucun rendez-vous pour le moment.",
-    "doctor_intro": "Un rendez-vous n'est définitif que lorsque vous ET le laboratoire confirmez la même date. Changer la date annule la confirmation de l'autre partie."
+    "doctor_intro": "Un rendez-vous n'est définitif que lorsque vous ET le laboratoire confirmez la même date. Changer la date annule la confirmation de l'autre partie.",
+    "confirmed": "Confirmé",
+    "awaiting": "En attente",
+    "help": {
+      "pending": "En attente d'une date proposée ou confirmée.",
+      "confirmed_by_lab": "Le laboratoire a confirmé cette date. En attente du médecin.",
+      "confirmed_by_doctor": "Le médecin a confirmé cette date. En attente du laboratoire.",
+      "finalized": "Définitif : le médecin et le laboratoire ont confirmé la même date.",
+      "cancelled": "Ce rendez-vous a été annulé."
+    },
+    "status_guide": "Signification de chaque statut",
+    "flow_1": "Une date est proposée",
+    "flow_1_text": "Le médecin ou le laboratoire propose une date.",
+    "flow_2": "Les deux parties confirment",
+    "flow_2_text": "Le médecin et le laboratoire doivent chacun confirmer la même date.",
+    "flow_3": "Le rendez-vous est définitif",
+    "flow_3_text": "Modifier la date annule la confirmation de l'autre partie."
   },
   "settings": {
     "account": "Mon compte",
@@ -451,7 +497,13 @@
     "release_confirm": "Communiquer ce résultat à votre patient ? Il pourra le consulter immédiatement.",
     "released_ok": "Résultat communiqué au patient.",
     "released": "Communiqué au patient",
-    "not_released": "Non communiqué"
+    "not_released": "Non communiqué",
+    "flow_1": "Le laboratoire transmet",
+    "flow_1_text": "Un résultat validé parvient au médecin prescripteur.",
+    "flow_2": "Le médecin communique",
+    "flow_2_text": "Seul le médecin décide du moment où le patient peut la voir.",
+    "flow_3": "Le patient peut la lire",
+    "flow_3_text": "Visible dans l'espace du patient une fois communiquée."
   },
   "lab": {
     "main_note": "Vous êtes connecté avec le compte principal du laboratoire : vous pouvez valider, transmettre, corriger et annuler.",
@@ -507,7 +559,16 @@
     "tech_empty": "Aucun compte technicien pour le moment.",
     "tech_status_ok": "Compte mis à jour.",
     "activate": "Activer",
-    "deactivate": "Désactiver"
+    "deactivate": "Désactiver",
+    "perm_title": "Qui peut faire quoi",
+    "perm_main_title": "Compte principal du laboratoire",
+    "perm_tech_title": "Compte technicien",
+    "perm_advance": "Faire avancer les demandes",
+    "perm_enter": "Saisir les valeurs des résultats",
+    "perm_validate": "Valider les résultats",
+    "perm_transmit": "Transmettre les résultats au médecin",
+    "perm_correct": "Corriger les résultats validés",
+    "perm_manage": "Gérer les comptes techniciens"
   },
   "patient": {
     "new_appointment": "Demander un rendez-vous",
@@ -525,7 +586,11 @@
     "ov_open": "Rendez-vous en cours",
     "ov_results": "Résultats reçus",
     "ov_latest": "Derniers résultats",
-    "privacy_note": "Les laboratoires ne voient qu'un code pseudonyme à la place de votre nom, et chaque accès à vos données est journalisé."
+    "privacy_note": "Les laboratoires ne voient qu'un code pseudonyme à la place de votre nom, et chaque accès à vos données est journalisé.",
+    "welcome_title": "Bienvenue, {name}",
+    "welcome_text": "Voici un résumé de vos rendez-vous et des résultats que votre médecin vous a communiqués.",
+    "ov_next_none": "Aucun rendez-vous confirmé pour le moment.",
+    "ov_resources_text": "Des informations fiables sur le VIH et les hépatites, choisies par l'administration."
   },
   "admin": {
     "st_patients": "Patients",

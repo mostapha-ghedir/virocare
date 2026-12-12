@@ -109,7 +109,8 @@ export function confirmDialog({ titleKey = 'common.confirm', messageKey, message
 // ---------------------------------------------------------------- states (loading / empty / error / content)
 export function stateBox(kind, { messageKey, error, onRetry } = {}) {
   if (kind === 'loading') {
-    return h('div', { class: 'state', role: 'status' }, h('div', { class: 'spinner' }), h('span', { i18n: 'states.loading' }));
+    return h('div', { class: 'state', role: 'status' }, h('div', { class: 'spinner' }), h('span', { i18n: 'states.loading' }),
+      h('div', { class: 'skeleton-block', 'aria-hidden': 'true' }, h('div', { class: 'skeleton' }), h('div', { class: 'skeleton' }), h('div', { class: 'skeleton', style: null })));
   }
   if (kind === 'empty') {
     return h('div', { class: 'state' }, icon('inbox'), h('div', { i18n: messageKey || 'states.empty' }));
@@ -163,6 +164,27 @@ export function statCard({ iconName, value, labelKey, tone = '' }) {
 }
 
 // ---------------------------------------------------------------- forms
+/** Wraps a password <input> with a show/hide control (keyboard accessible, label follows the language). */
+export function passwordField(input) {
+  const toggle = h('button', { class: 'password-toggle', type: 'button', 'aria-pressed': 'false', i18nAriaLabel: 'auth.show_password' }, icon('eye'));
+  toggle.addEventListener('click', () => {
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    toggle.setAttribute('aria-pressed', String(show));
+    toggle.dataset.i18nAriaLabel = show ? 'auth.hide_password' : 'auth.show_password';
+    toggle.setAttribute('aria-label', t(toggle.dataset.i18nAriaLabel));
+    clear(toggle).append(icon(show ? 'eye-off' : 'eye'));
+    refreshIcons();
+  });
+  const wrap = h('div', { class: 'password-wrap' });
+  input.replaceWith(wrap);
+  wrap.append(input, toggle);
+  return wrap;
+}
+function enhancePasswordInputs(root = document) {
+  root.querySelectorAll('.field input[type="password"]').forEach((input) => { if (!input.closest('.password-wrap')) passwordField(input); });
+}
+
 export function setBusy(button, busy) { button.classList.toggle('is-loading', busy); button.disabled = busy; }
 
 export function showFieldErrors(form, errorKeys) {
@@ -212,7 +234,31 @@ export function handleForm(form, onSubmit) {
 // ---------------------------------------------------------------- page init
 export async function initPublicPage() {
   await initI18n();
+  enhancePasswordInputs();
+  initSiteHeader();
   refreshIcons();
+  applyTranslations();
+}
+
+/** Public header: disclosure menu on small screens (Escape / link click closes it) and current-section highlight. */
+function initSiteHeader() {
+  const header = document.querySelector('.site-header');
+  const toggle = header?.querySelector('.nav-toggle');
+  if (!header || !toggle) return;
+  const setOpen = (open) => { header.classList.toggle('nav-open', open); toggle.setAttribute('aria-expanded', String(open)); };
+  toggle.addEventListener('click', () => setOpen(!header.classList.contains('nav-open')));
+  header.querySelectorAll('.site-nav a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && header.classList.contains('nav-open')) { setOpen(false); toggle.focus(); } });
+  const links = [...header.querySelectorAll('.site-nav a[href^="#"]')];
+  const targets = links.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  if (!('IntersectionObserver' in window) || !targets.length) return;
+  const seen = new Map();
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e) => seen.set(e.target.id, e.isIntersecting ? e.intersectionRatio : 0));
+    const best = [...seen.entries()].sort((a, b) => b[1] - a[1])[0];
+    links.forEach((a) => { const on = best && best[1] > 0 && a.getAttribute('href') === `#${best[0]}`; a.classList.toggle('is-active', on); if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+  }, { rootMargin: '-30% 0px -55% 0px', threshold: [0, .1, .5] });
+  targets.forEach((el) => observer.observe(el));
 }
 
 /** Builds the authenticated dashboard shell and a hash router over `sections`:
@@ -226,24 +272,52 @@ export async function initDashboard({ role, sections }) {
   let current = sections[0].id;
 
   const navLinks = sections.map((s) => h('li', {}, h('a', { href: `#${s.id}`, dataset: { section: s.id } }, icon(s.icon), h('span', { i18n: s.labelKey }))));
-  const main = h('main', { id: 'main-content', class: 'content', tabindex: '-1' });
-  const title = h('h1', { class: 'title' });
-  const shell = h('div', { class: 'shell' },
-    h('aside', { class: 'sidebar', id: 'sidebar' },
-      h('a', { class: 'brand', href: 'index.html' }, icon('shield-plus'), 'VIROCARE'),
-      h('nav', { i18nAriaLabel: 'common.navigation' }, h('ul', { class: 'nav' }, navLinks)),
-      h('div', { class: 'sidebar-foot', i18n: 'common.prototype_notice' })),
-    h('div', { class: 'main' },
+  const main = h('div', { class: 'content' });
+  const title = h('h1', { id: 'page-title', class: 'title' });
+  const crumbCurrent = h('span', { 'aria-current': 'page' });
+  const ROLE_ICON = { doctor: 'stethoscope', lab: 'flask-conical', patient: 'user-round', admin: 'shield-check' };
+  let menuButton;
+  const isDrawer = () => window.matchMedia('(max-width: 1100px)').matches;
+  const setNav = (open, { restoreFocus = false } = {}) => {
+    shell.classList.toggle('nav-open', open);
+    menuButton.setAttribute('aria-expanded', String(open));
+    if (open && isDrawer()) requestAnimationFrame(() => (sidebar.querySelector('.nav a[aria-current]') || sidebar.querySelector('.nav a'))?.focus());
+    if (!open && restoreFocus) menuButton.focus();
+  };
+  const sidebar = h('aside', { class: 'sidebar', id: 'workspace-navigation' },
+    h('a', { class: 'brand', href: 'index.html', i18nAriaLabel: 'landing.title' }, h('span', { class: 'brand-mark' }, icon('shield-plus')), 'VIROCARE'),
+    h('div', { class: 'sidebar-role' }, icon(ROLE_ICON[role] || 'user-round'), h('span', { i18n: `roles.${role}` })),
+    h('nav', { class: 'workspace-nav', i18nAriaLabel: 'common.navigation' }, h('ul', { class: 'nav' }, navLinks)),
+    h('div', { class: 'sidebar-foot' },
+      h('div', { class: 'user-chip', title: user.email },
+        h('span', { class: 'avatar', 'aria-hidden': 'true' }, String(user.username || '?').slice(0, 1)),
+        h('div', { class: 'user-meta' }, h('span', { class: 'user-name ltr' }, bdi(user.username)), h('span', { class: 'user-role', i18n: `roles.${role}` }))),
+      h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onClick: () => logout() }, icon('log-out'), h('span', { class: 'logout-label', i18n: 'nav.logout' }))));
+  const scrim = h('button', { class: 'scrim', type: 'button', tabindex: '-1', 'aria-hidden': 'true', onClick: () => setNav(false, { restoreFocus: true }) });
+  const shell = h('div', { class: 'shell', dataset: { role } },
+    sidebar, scrim,
+    h('div', { class: 'workspace' },
       h('header', { class: 'topbar' },
-        h('button', { class: 'btn btn-ghost menu-toggle', type: 'button', i18nAriaLabel: 'common.menu', onClick: () => shell.classList.toggle('nav-open') }, icon('menu')),
-        title, h('div', { class: 'spacer' }),
-        h('div', { 'data-lang-select': '' }),
-        notificationBell(),
-        h('span', { class: 'muted ltr user-name', title: user.email }, user.username),
-        h('button', { class: 'btn btn-secondary btn-sm', type: 'button', i18nAriaLabel: 'nav.logout', onClick: () => logout() }, icon('log-out'), h('span', { class: 'logout-label', i18n: 'nav.logout' }))),
-      main));
+        menuButton = h('button', { class: 'btn btn-ghost btn-icon menu-toggle', type: 'button', i18nAriaLabel: 'common.menu', 'aria-controls': 'workspace-navigation', 'aria-expanded': 'false', onClick: () => setNav(!shell.classList.contains('nav-open')) }, icon('menu')),
+        h('nav', { class: 'crumbs', i18nAriaLabel: 'common.breadcrumb' },
+          h('a', { class: 'crumb-root', href: 'index.html' }, 'VIROCARE'), icon('chevron-right'),
+          h('span', { i18n: `roles.${role}` }), icon('chevron-right'), crumbCurrent),
+        h('div', { class: 'topbar-actions' }, h('div', { 'data-lang-select': '' }), notificationBell())),
+      h('main', { id: 'main-content', class: 'main', tabindex: '-1', 'aria-labelledby': 'page-title' }, h('div', { class: 'page-heading' }, title), main),
+      h('footer', { class: 'workspace-foot', i18n: 'common.prototype_notice' })));
   root.replaceChildren(shell);
   shell.querySelectorAll('[data-lang-select]').forEach(renderLanguageSelector);
+  enhancePasswordInputs(shell);
+  document.addEventListener('keydown', (event) => {
+    if (!shell.classList.contains('nav-open') || !isDrawer()) return;
+    if (event.key === 'Escape') { setNav(false, { restoreFocus: true }); return; }
+    if (event.key !== 'Tab') return;                       // keep keyboard focus inside the open drawer
+    const items = [...sidebar.querySelectorAll('a[href], button:not([disabled])')];
+    const first = items[0]; const last = items[items.length - 1];
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  });
+  window.matchMedia('(min-width: 1101px)').addEventListener('change', (e) => { if (e.matches) setNav(false); });
 
   async function show(id, force = false) {
     const section = sections.find((s) => s.id === id) || sections[0];
@@ -251,9 +325,10 @@ export async function initDashboard({ role, sections }) {
     current = section.id; main.dataset.loaded = section.id;
     navLinks.forEach((li) => { const a = li.firstChild; a.toggleAttribute('aria-current', a.dataset.section === current); if (a.hasAttribute('aria-current')) a.setAttribute('aria-current', 'page'); });
     title.dataset.i18n = section.labelKey; title.textContent = t(section.labelKey);
-    shell.classList.remove('nav-open');
+    crumbCurrent.dataset.i18n = section.labelKey; crumbCurrent.textContent = t(section.labelKey);
+    setNav(false);
     clear(main);
-    const container = h('section', { 'aria-labelledby': 'main-content' });
+    const container = h('section', { 'aria-labelledby': 'page-title' });
     main.append(container);
     try { await section.render(container, ctx); } catch (error) { mount(container, stateBox('error', { error, onRetry: () => show(current, true) })); }
     refreshIcons(); applyTranslations(main);

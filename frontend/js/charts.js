@@ -4,12 +4,14 @@ import { clear, h } from './app.js';
 import { formatDate, formatNumber, t } from './i18n.js';
 
 const METRICS = [
-  { field: 'viral_load_hiv', flag: 'hiv_below_detection', labelKey: 'metrics.viral_load_hiv', unitKey: 'units.copies_ml', color: '#b42323', log: true },
-  { field: 'cd4_count', flag: null, labelKey: 'metrics.cd4_count', unitKey: 'units.cells_mm3', color: '#0b4f8a', log: false },
-  { field: 'hbv_dna', flag: 'hbv_below_detection', labelKey: 'metrics.hbv_dna', unitKey: 'units.iu_ml', color: '#0e8f9b', log: true },
-  { field: 'hcv_rna', flag: 'hcv_below_detection', labelKey: 'metrics.hcv_rna', unitKey: 'units.iu_ml', color: '#8a5a00', log: true },
+  { field: 'viral_load_hiv', flag: 'hiv_below_detection', labelKey: 'metrics.viral_load_hiv', unitKey: 'units.copies_ml', color: '#14427d', log: true },
+  { field: 'cd4_count', flag: null, labelKey: 'metrics.cd4_count', unitKey: 'units.cells_mm3', color: '#0e7c86', log: false },
+  { field: 'hbv_dna', flag: 'hbv_below_detection', labelKey: 'metrics.hbv_dna', unitKey: 'units.iu_ml', color: '#2f6fb5', log: true },
+  { field: 'hcv_rna', flag: 'hcv_below_detection', labelKey: 'metrics.hcv_rna', unitKey: 'units.iu_ml', color: '#5b7fb0', log: true },
 ];
 
+const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (window.Chart) { window.Chart.defaults.font.family = '"Inter Variable", "Noto Sans Arabic Variable", system-ui, sans-serif'; window.Chart.defaults.color = '#4f607a'; }
 const live = new WeakMap();   // container -> Chart instances (destroyed on re-render to avoid leaks)
 
 /** results: transmitted results (ResultContextOut[]) sorted or not. Returns the number of charts drawn. */
@@ -38,10 +40,16 @@ export function renderResultCharts(container, results) {
           type: 'line',
           data: { labels: points.map((p) => formatDate(p.date)),
                   datasets: [{ label: title, data: points.map((p) => p.value), borderColor: m.color, backgroundColor: m.color,
-                               pointRadius: 4, tension: 0.15 }] },
-          options: { responsive: true, maintainAspectRatio: false, animation: false,
-            plugins: { legend: { display: false }, tooltip: { callbacks: { label: (c) => `${formatNumber(c.parsed.y)} ${t(m.unitKey)}` } } },
-            scales: { y: { type: useLog ? 'logarithmic' : 'linear', beginAtZero: !useLog, ticks: { callback: (v) => formatNumber(v) } } } },
+                               pointRadius: 4, pointHoverRadius: 6, borderWidth: 2, tension: 0.15 }] },
+          options: { responsive: true, maintainAspectRatio: false,
+            animation: REDUCED_MOTION ? false : { duration: 450 },
+            interaction: { mode: 'nearest', intersect: false },
+            plugins: {
+              legend: { display: true, position: 'bottom', labels: { boxWidth: 10, boxHeight: 10, usePointStyle: true, color: '#4f607a' } },
+              tooltip: { backgroundColor: '#0b2545', titleColor: '#ffffff', bodyColor: '#dde8f6', borderColor: '#10335e', borderWidth: 1, padding: 10, callbacks: { label: (c) => `${formatNumber(c.parsed.y)} ${t(m.unitKey)}` } } },
+            scales: {
+              x: { grid: { display: false }, ticks: { color: '#4f607a', maxRotation: 0, autoSkip: true } },
+              y: { type: useLog ? 'logarithmic' : 'linear', beginAtZero: !useLog, title: { display: true, text: t(m.unitKey), color: '#4f607a' }, grid: { color: '#e4eaf2' }, ticks: { color: '#4f607a', callback: (v) => formatNumber(v) } } } },
         }));
       }
       // Accessible / exact values alternative to the canvas

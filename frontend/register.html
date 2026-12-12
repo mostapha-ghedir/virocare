@@ -5,30 +5,44 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' http://localhost:8000 http://127.0.0.1:8000; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light">
   <title data-i18n="auth.register_title">VIROCARE</title>
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/dashboard.css">
-  <link rel="stylesheet" href="css/auth.css">
-  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/style.css?v=20261211-r7">
+  <link rel="stylesheet" href="css/dashboard.css?v=20261211-r7">
+  <link rel="stylesheet" href="css/auth.css?v=20261211-r7">
+  <link rel="stylesheet" href="css/responsive.css?v=20261211-r7">
 </head>
 <body class="auth-page">
   <a class="skip-link" href="#main-content" data-i18n="common.skip_to_content"></a>
-  <main id="main-content" class="card auth-card auth-card-wide" tabindex="-1">
-    <div class="brand-row">
-      <a class="brand-name" href="index.html"><i data-lucide="shield-plus" aria-hidden="true"></i>VIROCARE</a>
-      <div data-lang-select></div>
-    </div>
-    <h1 data-i18n="auth.register_title"></h1>
-    <form id="register-form" novalidate>
+  <div class="auth-shell">
+    <aside class="auth-aside" aria-hidden="false">
+      <a class="brand" href="index.html"><span class="brand-mark"><i data-lucide="shield-plus" aria-hidden="true"></i></span>VIROCARE</a>
+      <img class="auth-aside-art" src="assets/images/liver-anatomical-cutout.webp" alt="" width="1413" height="897">
+      <div>
+        <h2 data-i18n="auth.aside_title"></h2>
+        <ul class="auth-points">
+          <li><i data-lucide="lock" aria-hidden="true"></i><span data-i18n="auth.aside_p1"></span></li>
+          <li><i data-lucide="eye-off" aria-hidden="true"></i><span data-i18n="auth.aside_p2"></span></li>
+          <li><i data-lucide="send" aria-hidden="true"></i><span data-i18n="auth.aside_p3"></span></li>
+        </ul>
+      </div>
+      <p class="auth-note" data-i18n="landing.footer"></p>
+    </aside>
+    <div class="auth-main">
+      <header class="auth-top"><a class="brand" href="index.html"><span class="brand-mark"><i data-lucide="shield-plus" aria-hidden="true"></i></span>VIROCARE</a><div data-lang-select></div></header>
+      <main id="main-content" class="auth-panel auth-panel-wide" tabindex="-1">
+        <h1 data-i18n="auth.register_title"></h1>
+        <p class="auth-sub" data-i18n="auth.register_sub"></p>
+        <form id="register-form" novalidate>
       <fieldset class="field fieldset-plain">
         <legend class="label" data-i18n="auth.role"></legend>
         <div class="role-choice">
-          <label><input type="radio" name="role" value="patient" checked><i data-lucide="user-round" aria-hidden="true"></i><span data-i18n="roles.patient"></span></label>
-          <label><input type="radio" name="role" value="doctor"><i data-lucide="stethoscope" aria-hidden="true"></i><span data-i18n="roles.doctor"></span></label>
-          <label><input type="radio" name="role" value="lab"><i data-lucide="flask-conical" aria-hidden="true"></i><span data-i18n="roles.lab"></span></label>
+          <label><input type="radio" name="role" value="patient" checked><i data-lucide="user-round" aria-hidden="true"></i><span class="role-text"><strong data-i18n="roles.patient"></strong><small data-i18n="auth.role_patient_desc"></small></span></label>
+          <label><input type="radio" name="role" value="doctor"><i data-lucide="stethoscope" aria-hidden="true"></i><span class="role-text"><strong data-i18n="roles.doctor"></strong><small data-i18n="auth.role_doctor_desc"></small></span></label>
+          <label><input type="radio" name="role" value="lab"><i data-lucide="flask-conical" aria-hidden="true"></i><span class="role-text"><strong data-i18n="roles.lab"></strong><small data-i18n="auth.role_lab_desc"></small></span></label>
         </div>
       </fieldset>
-      <p class="alert alert-info" id="approval-notice" hidden data-i18n="auth.approval_notice"></p>
+      <p class="alert alert-warning" id="approval-notice" hidden data-i18n="auth.approval_notice"></p>
 
       <div class="form-grid">
         <div class="field"><label for="full_name" data-i18n="auth.full_name"></label>
@@ -68,12 +82,14 @@
         <input id="phone" name="phone" type="tel" maxlength="30" autocomplete="tel" class="ltr"><span class="error-text" data-error-for="phone"></span></div>
 
       <div class="alert alert-error" data-form-error hidden role="alert"></div>
-      <button class="btn btn-block" type="submit"><span data-i18n="auth.submit_register"></span></button>
+      <button class="btn btn-lg btn-block" type="submit"><span data-i18n="auth.submit_register"></span></button>
     </form>
-    <p class="auth-foot"><span data-i18n="auth.have_account"></span> <a href="login.html" data-i18n="nav.login"></a></p>
-    <p class="auth-foot"><a href="index.html" data-i18n="auth.back_home"></a></p>
-  </main>
+        <p class="auth-foot"><span data-i18n="auth.have_account"></span> <a href="login.html" data-i18n="nav.login"></a></p>
+        <p class="auth-foot"><a href="index.html" data-i18n="auth.back_home"></a></p>
+      </main>
+    </div>
+  </div>
   <script src="vendor/lucide.min.js"></script>
-  <script type="module" src="js/register.js"></script>
+  <script type="module" src="js/register.js?v=20261211-r7"></script>
 </body>
 </html>

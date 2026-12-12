@@ -1,8 +1,8 @@
 import { api } from './api.js';
-import { badge, confirmDialog, dataTable, h, initDashboard, mount, openDialog, renderAsync, statCard, statusBadge } from './app.js';
+import { badge, confirmDialog, dataTable, h, icon, initDashboard, mount, openDialog, renderAsync, statCard, statusBadge } from './app.js';
 import { field, formDialog, num, runAction, text } from './ui_forms.js';
 import { formatDate, formatDateTime, t } from './i18n.js';
-import { act, appointmentsTable, btn, ltr, resultInline, resultList, settingsSection, testLabel, toIso } from './sections.js';
+import { act, appointmentFlow, appointmentsTable, btn, ltr, resultInline, resultList, settingsSection, testLabel, toIso } from './sections.js';
 
 const COLUMNS = ['requested', 'approved_by_lab', 'scheduled', 'sample_collected', 'in_progress', 'validated', 'transmitted'];
 const isMain = (ctx) => !ctx.user.parent_id;           // technicians are sub-accounts of the main laboratory account
@@ -105,15 +105,15 @@ function requestActions(r, ctx, reload) {
 function kanban(rows, ctx, reload) {
   const by = (s) => rows.filter((r) => r.status === s);
   const card = (r) => h('div', { class: 'kanban-card stack', dataset: { request: r.id } },
-    h('div', { class: 'row between' }, h('strong', {}, `#${r.id}`), ltr(r.patient_code)),
-    h('div', {}, testLabel(r.test_type)),
+    h('div', { class: 'card-code' }, h('span', { class: 'patient-code ltr' }, r.patient_code), h('span', { class: 'request-id' }, `#${r.id}`)),
+    h('div', { class: 'test-name' }, testLabel(r.test_type)),
     h('div', { class: 'post-meta' }, r.scheduled_at ? `${t('lab.scheduled_at')}: ${formatDateTime(r.scheduled_at)}` : formatDate(r.requested_at)),
     r.result ? badge(`lab.state.${r.result.transmitted_at ? 'transmitted' : r.result.validated_at ? 'validated' : 'draft'}`, r.result.validated_at ? 'success' : 'warning', true) : null,
     requestActions(r, ctx, reload));
   const cancelled = by('cancelled');
   return h('div', { class: 'stack' },
     h('div', { class: 'kanban', id: 'kanban' }, COLUMNS.map((s) => h('section', { class: 'kanban-col', dataset: { column: s }, 'aria-label': t(`status.request.${s}`) },
-      h('h3', {}, h('span', { i18n: `status.request.${s}` }), h('span', { class: 'badge' }, by(s).length)),
+      h('h2', {}, h('span', { i18n: `status.request.${s}` }), h('span', { class: 'badge' }, by(s).length)),
       by(s).map(card)))),
     cancelled.length ? h('details', { class: 'card' }, h('summary', {}, h('span', { i18n: 'status.request.cancelled' }), ` (${cancelled.length})`),
       dataTable({ columns: [{ labelKey: 'common.code', render: (r) => ltr(r.patient_code) }, { labelKey: 'requests.test', render: (r) => testLabel(r.test_type) },
@@ -161,7 +161,7 @@ async function overviewSection(container, ctx) {
 }
 async function appointmentsSection(container) {
   const load = () => renderAsync(container, () => api.get('/api/lab/appointments'), (rows) => h('div', { class: 'stack' },
-    h('p', { class: 'muted', i18n: 'lab.appointments_intro' }), appointmentsTable(rows, 'lab', load)), { emptyKey: 'appointments.empty' });
+    h('p', { class: 'muted', i18n: 'lab.appointments_intro' }), appointmentFlow(), appointmentsTable(rows, 'lab', load)), { emptyKey: 'appointments.empty' });
   await load();
 }
 function technicianDialog(reload) {
@@ -184,7 +184,13 @@ async function techniciansSection(container) {
       { labelKey: 'common.actions', render: (u) => btn(u.is_active ? 'lab.deactivate' : 'lab.activate',
         act(() => api.put(`/api/lab/sub-accounts/${u.id}/status`, { is_active: !u.is_active }), 'lab.tech_status_ok', load),
         { kind: u.is_active ? 'ghost' : 'teal', iconName: u.is_active ? 'user-x' : 'user-check' }) }], rows })), { emptyKey: 'lab.tech_empty' });
-  mount(container, h('div', { class: 'stack' },
+  const perm = (key, allowed) => h('li', { class: allowed ? 'perm is-allowed' : 'perm' }, icon(allowed ? 'check' : 'x'), h('span', { i18n: key }));
+  const permissions = h('div', { class: 'grid cols-2' },
+    h('div', { class: 'card' }, h('h2', { i18n: 'lab.perm_main_title' }), h('ul', { class: 'perm-list' },
+      ['lab.perm_advance', 'lab.perm_enter', 'lab.perm_validate', 'lab.perm_transmit', 'lab.perm_correct', 'lab.perm_manage'].map((k) => perm(k, true)))),
+    h('div', { class: 'card' }, h('h2', { i18n: 'lab.perm_tech_title' }), h('ul', { class: 'perm-list' },
+      [['lab.perm_advance', true], ['lab.perm_enter', true], ['lab.perm_validate', false], ['lab.perm_transmit', false], ['lab.perm_correct', false], ['lab.perm_manage', false]].map(([k, a]) => perm(k, a)))));
+  mount(container, h('div', { class: 'stack' }, permissions,
     h('div', { class: 'toolbar' }, btn('lab.tech_new', () => technicianDialog(load), { kind: 'primary', iconName: 'user-plus', small: false })), list));
   await load();
 }

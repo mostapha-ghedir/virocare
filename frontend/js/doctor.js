@@ -3,7 +3,7 @@ import { badge, confirmDialog, dataTable, h, icon, initDashboard, mount, openDia
 import { renderResultCharts } from './charts.js';
 import { field, formDialog, runAction, text } from './ui_forms.js';
 import { formatDate, formatDateTime, getLanguage, t } from './i18n.js';
-import { act, appointmentsTable, btn, ltr, person, resultInline, resultList, settingsSection, testLabel } from './sections.js';
+import { act, appointmentFlow, appointmentsTable, btn, ltr, person, resultInline, resultList, settingsSection, testLabel, workflowSteps } from './sections.js';
 
 const POST_CATEGORIES = ['news', 'study', 'guideline', 'discussion'];
 const catOptions = (prefix) => POST_CATEGORIES.map((c) => ({ value: c, labelKey: `${prefix}.${c}`, label: t(`${prefix}.${c}`) }));
@@ -34,10 +34,12 @@ async function spaceSection(container) {
   const filter = h('select', { id: 'space-filter', 'aria-label': t('space.category') }, h('option', { value: '', i18n: 'space.all' }),
     catOptions('space.cat').map((o) => h('option', { value: o.value, i18n: o.labelKey })));
   const load = () => renderAsync(list, () => api.get('/api/doctor-space/posts', { category }), (posts) => h('div', { class: 'cards-list' }, posts.map((p) =>
-    h('article', { class: 'card', dataset: { post: p.id } },
-      h('div', { class: 'row between' }, h('div', { class: 'badge-row' }, h('span', { class: 'badge badge-teal', i18n: `space.cat.${p.category}` })),
-        h('span', { class: 'post-meta' }, p.author_name || t('roles.admin'), ' · ', h('bdi', {}, formatDate(p.created_at)))),
-      h('h3', {}, p.title), h('p', { class: 'prewrap' }, p.content),
+    h('article', { class: 'card post-card', dataset: { post: p.id } },
+      h('div', { class: 'post-head' },
+        h('span', { class: 'avatar', 'aria-hidden': 'true' }, String(p.author_name || t('roles.admin')).replace(/^(Dr\.?|د\.)\s*/i, '').slice(0, 1)),
+        h('div', { class: 'post-author' }, h('strong', {}, p.author_name || t('roles.admin')), h('span', { class: 'post-meta' }, h('bdi', {}, formatDate(p.created_at)))),
+        h('span', { class: 'badge badge-teal', i18n: `space.cat.${p.category}` })),
+      h('h2', {}, p.title), h('p', { class: 'prewrap' }, p.content),
       p.source_url ? h('p', {}, icon('external-link'), ' ', h('a', { href: p.source_url, target: '_blank', rel: 'noopener noreferrer' }, h('span', { class: 'ltr' }, new URL(p.source_url).hostname))) : null,
       p.is_mine ? h('div', { class: 'actions' }, btn('common.edit', () => postDialog(p, load), { iconName: 'pencil' }),
         btn('common.delete', async (e) => {
@@ -146,7 +148,9 @@ const resultsTable = (rows, reload) => dataTable({
 async function resultsSection(container) {
   const holder = h('div');
   const load = () => renderAsync(holder, () => api.get('/api/doctor/results'), (rows) => resultsTable([...rows].reverse(), load), { emptyKey: 'results.empty_doctor' });
-  mount(container, h('div', { class: 'stack' }, h('p', { class: 'muted', i18n: 'results.doctor_intro' }), holder));
+  mount(container, h('div', { class: 'stack' }, h('p', { class: 'muted', i18n: 'results.doctor_intro' }),
+    workflowSteps([{ titleKey: 'results.flow_1', textKey: 'results.flow_1_text', state: 'done' }, { titleKey: 'results.flow_2', textKey: 'results.flow_2_text', state: 'current' }, { titleKey: 'results.flow_3', textKey: 'results.flow_3_text' }]),
+    holder));
   await load();
 }
 
@@ -230,7 +234,7 @@ async function recordsSection(container) {
 async function appointmentsSection(container) {
   const holder = h('div');
   const load = () => renderAsync(holder, () => api.get('/api/doctor/appointments'), (rows) => appointmentsTable(rows, 'doctor', load), { emptyKey: 'appointments.empty' });
-  mount(container, h('div', { class: 'stack' }, h('p', { class: 'muted', i18n: 'appointments.doctor_intro' }), holder));
+  mount(container, h('div', { class: 'stack' }, h('p', { class: 'muted', i18n: 'appointments.doctor_intro' }), appointmentFlow(), holder));
   await load();
 }
 async function overviewSection(container) {

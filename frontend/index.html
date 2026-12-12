@@ -5,70 +5,100 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' http://localhost:8000 http://127.0.0.1:8000; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="referrer" content="no-referrer">
+  <meta name="color-scheme" content="light">
   <title data-i18n="landing.title">VIROCARE</title>
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/dashboard.css">
-  <link rel="stylesheet" href="css/auth.css">
-  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/style.css?v=20261211-r7">
+  <link rel="stylesheet" href="css/dashboard.css?v=20261211-r7">
+  <link rel="stylesheet" href="css/auth.css?v=20261211-r7">
+  <link rel="stylesheet" href="css/responsive.css?v=20261211-r7">
 </head>
-<body>
+<body class="public-page">
   <a class="skip-link" href="#main-content" data-i18n="common.skip_to_content"></a>
-  <header class="site-header">
+  <header class="site-header" id="site-header">
     <div class="container">
-      <a class="brand" href="index.html"><i data-lucide="shield-plus" aria-hidden="true"></i>VIROCARE</a>
-      <nav class="site-nav" data-i18n-aria-label="common.navigation">
+      <a class="brand" href="index.html"><span class="brand-mark"><i data-lucide="shield-plus" aria-hidden="true"></i></span>VIROCARE</a>
+      <nav class="site-nav" id="site-nav" data-i18n-aria-label="common.navigation">
         <a href="#features" data-i18n="nav.features"></a>
         <a href="#articles" data-i18n="nav.articles"></a>
         <a href="#qa" data-i18n="nav.qa"></a>
         <a href="#labs" data-i18n="nav.laboratories"></a>
         <a href="#videos" data-i18n="nav.videos"></a>
         <a href="#about" data-i18n="nav.about"></a>
+        <div class="nav-cta">
+          <a class="btn btn-secondary" href="login.html" data-i18n="nav.login"></a>
+          <a class="btn" href="register.html" data-i18n="nav.register"></a>
+        </div>
       </nav>
-      <div data-lang-select></div>
-      <a class="btn btn-secondary btn-sm" href="login.html" data-i18n="nav.login"></a>
-      <a class="btn btn-sm" href="register.html" data-i18n="nav.register"></a>
+      <div class="header-actions">
+        <div data-lang-select></div>
+        <a class="btn btn-secondary btn-sm" href="login.html" data-i18n="nav.login"></a>
+        <a class="btn btn-sm" href="register.html" data-i18n="nav.register"></a>
+        <button class="btn btn-ghost btn-icon nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" data-i18n-aria-label="common.menu"><i data-lucide="menu" aria-hidden="true"></i></button>
+      </div>
     </div>
   </header>
 
   <main id="main-content" tabindex="-1">
     <section class="hero">
-      <div class="container stack">
-        <h1 data-i18n="landing.hero_title"></h1>
-        <p data-i18n="landing.hero_text"></p>
-        <div class="row">
-          <a class="btn btn-teal" href="register.html" data-i18n="landing.cta_register"></a>
-          <a class="btn btn-secondary" href="#qa" data-i18n="landing.cta_ask"></a>
+      <div class="container hero-layout">
+        <div class="hero-copy stack">
+          <p class="eyebrow"><i data-lucide="activity" aria-hidden="true"></i><span data-i18n="landing.eyebrow"></span></p>
+          <h1 data-i18n="landing.hero_title"></h1>
+          <p data-i18n="landing.hero_text"></p>
+          <div class="row">
+            <a class="btn btn-lg" href="register.html" data-i18n="landing.cta_register"></a>
+            <a class="btn btn-secondary btn-lg" href="#qa"><i data-lucide="message-circle-question" aria-hidden="true"></i><span data-i18n="landing.cta_ask"></span></a>
+          </div>
+          <ul class="hero-trust">
+            <li><i data-lucide="lock" aria-hidden="true"></i><span data-i18n="landing.f_access_title"></span></li>
+            <li><i data-lucide="eye-off" aria-hidden="true"></i><span data-i18n="landing.f_privacy_title"></span></li>
+            <li><i data-lucide="languages" aria-hidden="true"></i><span data-i18n="landing.trust_languages"></span></li>
+          </ul>
+        </div>
+        <div class="hero-figure" aria-hidden="true">
+          <img src="assets/images/liver-anatomical-cutout.webp" alt="" width="1413" height="897" fetchpriority="high">
+          <div class="hero-caption"><span><i data-lucide="activity"></i><span data-i18n="landing.cat_hiv"></span></span><span><i data-lucide="activity"></i><span data-i18n="landing.cat_hbv"></span></span><span><i data-lucide="activity"></i><span data-i18n="landing.cat_hcv"></span></span></div>
         </div>
       </div>
     </section>
 
-    <section class="section"><div class="container">
-      <h2 data-i18n="landing.intro_title"></h2>
-      <p data-i18n="landing.intro_text"></p>
-      <p class="disclaimer" data-i18n="landing.disclaimer"></p>
+    <section class="section"><div class="container intro-layout">
+      <div class="stack">
+        <h2 data-i18n="landing.intro_title"></h2>
+        <p data-i18n="landing.intro_text"></p>
+        <p class="disclaimer" data-i18n="landing.disclaimer"></p>
+      </div>
+      <div class="stack">
+        <div><h3 data-i18n="landing.flow_title"></h3><p class="muted" data-i18n="landing.flow_text"></p></div>
+        <ol class="flow">
+          <li><span class="flow-icon"><i data-lucide="stethoscope" aria-hidden="true"></i></span><div><strong data-i18n="landing.flow_1_title"></strong><span data-i18n="landing.flow_1_text"></span></div></li>
+          <li><span class="flow-icon teal"><i data-lucide="flask-conical" aria-hidden="true"></i></span><div><strong data-i18n="landing.flow_2_title"></strong><span data-i18n="landing.flow_2_text"></span></div></li>
+          <li><span class="flow-icon"><i data-lucide="send" aria-hidden="true"></i></span><div><strong data-i18n="landing.flow_3_title"></strong><span data-i18n="landing.flow_3_text"></span></div></li>
+          <li><span class="flow-icon teal"><i data-lucide="user-round" aria-hidden="true"></i></span><div><strong data-i18n="landing.flow_4_title"></strong><span data-i18n="landing.flow_4_text"></span></div></li>
+        </ol>
+      </div>
     </div></section>
 
     <section id="features" class="section section-alt"><div class="container">
-      <h2 data-i18n="landing.features_title"></h2>
-      <div class="grid cols-3">
-        <div class="feature"><div class="stat-icon"><i data-lucide="lock" aria-hidden="true"></i></div><h3 data-i18n="landing.f_access_title"></h3><p class="muted" data-i18n="landing.f_access_text"></p></div>
-        <div class="feature"><div class="stat-icon"><i data-lucide="eye-off" aria-hidden="true"></i></div><h3 data-i18n="landing.f_privacy_title"></h3><p class="muted" data-i18n="landing.f_privacy_text"></p></div>
+      <div class="section-head"><h2 data-i18n="landing.features_title"></h2></div>
+      <div class="features">
+        <div class="feature feature-lead"><div class="stat-icon"><i data-lucide="lock" aria-hidden="true"></i></div><h3 data-i18n="landing.f_access_title"></h3><p data-i18n="landing.f_access_text"></p></div>
+        <div class="feature feature-wide feature-teal"><div class="stat-icon"><i data-lucide="eye-off" aria-hidden="true"></i></div><h3 data-i18n="landing.f_privacy_title"></h3><p class="muted" data-i18n="landing.f_privacy_text"></p></div>
         <div class="feature"><div class="stat-icon"><i data-lucide="flask-conical" aria-hidden="true"></i></div><h3 data-i18n="landing.f_requests_title"></h3><p class="muted" data-i18n="landing.f_requests_text"></p></div>
-        <div class="feature"><div class="stat-icon"><i data-lucide="file-check" aria-hidden="true"></i></div><h3 data-i18n="landing.f_results_title"></h3><p class="muted" data-i18n="landing.f_results_text"></p></div>
+        <div class="feature feature-teal"><div class="stat-icon"><i data-lucide="file-check" aria-hidden="true"></i></div><h3 data-i18n="landing.f_results_title"></h3><p class="muted" data-i18n="landing.f_results_text"></p></div>
         <div class="feature"><div class="stat-icon"><i data-lucide="calendar-check" aria-hidden="true"></i></div><h3 data-i18n="landing.f_appointments_title"></h3><p class="muted" data-i18n="landing.f_appointments_text"></p></div>
-        <div class="feature"><div class="stat-icon"><i data-lucide="stethoscope" aria-hidden="true"></i></div><h3 data-i18n="landing.f_space_title"></h3><p class="muted" data-i18n="landing.f_space_text"></p></div>
+        <div class="feature feature-banner"><div class="stat-icon"><i data-lucide="stethoscope" aria-hidden="true"></i></div><div><h3 data-i18n="landing.f_space_title"></h3><p class="muted" data-i18n="landing.f_space_text"></p></div></div>
       </div>
     </div></section>
 
     <section id="articles" class="section"><div class="container">
-      <h2 data-i18n="landing.articles_title"></h2>
-      <p class="muted" data-i18n="landing.articles_text"></p>
+      <div class="section-head"><h2 data-i18n="landing.articles_title"></h2><p data-i18n="landing.articles_text"></p></div>
       <div id="articles-list"></div>
     </div></section>
 
     <section id="qa" class="section section-alt"><div class="container">
-      <h2 data-i18n="qa.title"></h2>
-      <p data-i18n="qa.intro"></p>
+      <div class="section-head"><h2 data-i18n="qa.title"></h2><p data-i18n="qa.intro"></p></div>
+      <div class="qa-privacy"><i data-lucide="shield-check" aria-hidden="true"></i><p data-i18n="landing.qa_public_note"></p></div>
       <div class="grid cols-2">
         <div class="card" id="ask-card">
           <form id="ask-form" class="stack" novalidate>
@@ -122,24 +152,34 @@
     </div></section>
 
     <section id="labs" class="section"><div class="container">
-      <h2 data-i18n="landing.labs_title"></h2>
-      <p class="muted" data-i18n="landing.labs_text"></p>
+      <div class="section-head"><h2 data-i18n="landing.labs_title"></h2><p data-i18n="landing.labs_text"></p></div>
       <div id="labs-list"></div>
     </div></section>
 
     <section id="videos" class="section section-alt"><div class="container">
-      <h2 data-i18n="landing.videos_title"></h2>
+      <div class="section-head"><h2 data-i18n="landing.videos_title"></h2></div>
       <div id="videos-list"></div>
     </div></section>
 
-    <section id="about" class="section"><div class="container">
-      <h2 data-i18n="landing.about_title"></h2>
-      <p data-i18n="landing.about_text"></p>
+    <section id="about" class="section section-dark"><div class="container intro-layout">
+      <div class="stack"><h2 data-i18n="landing.about_title"></h2><p data-i18n="landing.about_text"></p></div>
+      <p class="disclaimer" data-i18n="landing.disclaimer"></p>
     </div></section>
   </main>
 
-  <footer class="site-footer"><div class="container"><span data-i18n="landing.footer"></span></div></footer>
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div><a class="brand" href="index.html"><span class="brand-mark"><i data-lucide="shield-plus" aria-hidden="true"></i></span>VIROCARE</a><p data-i18n="landing.footer_tagline"></p></div>
+      <nav data-i18n-aria-label="landing.footer_platform"><h2 data-i18n="landing.footer_platform"></h2><ul>
+        <li><a href="#features" data-i18n="nav.features"></a></li><li><a href="#articles" data-i18n="nav.articles"></a></li><li><a href="#labs" data-i18n="nav.laboratories"></a></li></ul></nav>
+      <nav data-i18n-aria-label="landing.footer_resources"><h2 data-i18n="landing.footer_resources"></h2><ul>
+        <li><a href="#qa" data-i18n="nav.qa"></a></li><li><a href="#videos" data-i18n="nav.videos"></a></li><li><a href="#about" data-i18n="nav.about"></a></li></ul></nav>
+      <nav data-i18n-aria-label="landing.footer_access"><h2 data-i18n="landing.footer_access"></h2><ul>
+        <li><a href="login.html" data-i18n="nav.login"></a></li><li><a href="register.html" data-i18n="nav.register"></a></li></ul></nav>
+    </div>
+    <div class="footer-bottom"><div class="container"><span data-i18n="landing.footer"></span><span data-i18n="landing.footer_academic"></span></div></div>
+  </footer>
   <script src="vendor/lucide.min.js"></script>
-  <script type="module" src="js/landing.js"></script>
+  <script type="module" src="js/landing.js?v=20261211-r7"></script>
 </body>
 </html>

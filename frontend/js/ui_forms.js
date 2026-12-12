@@ -1,6 +1,6 @@
 // Form building blocks shared by all dashboards.
 import { api } from './api.js';
-import { errorKey, fieldErrorKeys, h, handleForm, icon, openDialog, refreshIcons, setBusy, showFieldErrors, toast } from './app.js';
+import { errorKey, fieldErrorKeys, h, handleForm, icon, openDialog, passwordField, refreshIcons, setBusy, showFieldErrors, toast } from './app.js';
 import { applyTranslations, t } from './i18n.js';
 
 let counter = 0;
@@ -20,14 +20,16 @@ export function field(spec) {
   } else if (spec.type === 'checkbox') {
     control = h('input', { ...common, type: 'checkbox', value: 'true' });
     if (spec.value) control.checked = true;
-    return h('div', { class: 'field' }, h('label', { for: id, class: 'row' }, control, h('span', { i18n: spec.labelKey })),
+    return h('div', { class: 'field field-check' }, h('label', { for: id, class: 'row' }, control, h('span', { i18n: spec.labelKey })),
       h('span', { class: 'error-text', 'data-error-for': spec.name }));
   } else {
     control = h('input', { ...common, type: spec.type || 'text' });
   }
-  return h('div', { class: 'field', hidden: spec.hidden }, h('label', { for: id, i18n: spec.labelKey }), control,
+  const wrapper = h('div', { class: 'field', hidden: spec.hidden }, h('label', { for: id, i18n: spec.labelKey }), control,
     spec.hintKey ? h('span', { class: 'hint', i18n: spec.hintKey }) : null,
     h('span', { class: 'error-text', 'data-error-for': spec.name }));
+  if (spec.type === 'password') passwordField(control);      // show/hide control
+  return wrapper;
 }
 
 /** Opens a dialog containing a validated form. onSubmit(formData) may throw ApiError (shown on fields / banner).

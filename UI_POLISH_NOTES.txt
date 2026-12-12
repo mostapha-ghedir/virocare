@@ -1,0 +1,30 @@
+VIROCARE — Shared UI Polish Pass (2026-12-11)
+
+Scope
+- Standardized native select controls across the public site and all authenticated roles. Ordinary selects now use a restrained custom chevron, an inset position, and reserved end padding; RTL positioning is reversed logically.
+- Added shared card typography rhythm so metadata/category rows have a consistent separation from the following heading or body text. The rule covers public articles, doctor publications, doctor question cards, and other role cards without double-spacing cards already using the stack layout.
+- Added shared min-width and text-wrapping safeguards to cards and card lists to reduce horizontal text clipping.
+- Rebuilt the laboratory Kanban board as a responsive grid: three columns on wide screens, two on tablet/laptop widths, one on phones. Workflow columns now grow with their contents instead of creating nested vertical scrollbars; the board itself no longer forces horizontal scrolling.
+- Bumped frontend asset query versions to r6 to avoid stale shared CSS/JS references.
+
+Files changed
+- frontend/css/style.css
+- frontend/css/dashboard.css
+- frontend/css/responsive.css
+- frontend HTML files (asset cache version only)
+- frontend/dev/styleguide.html (asset cache version only)
+
+Preserved
+- All backend files, scripts, dependencies, API contracts, permissions, business logic, demo data and localization dictionaries were left unchanged.
+
+Checks actually run
+- `node --check` on all 16 frontend JavaScript modules: passed.
+- tinycss2 parse of all 4 frontend CSS files: passed.
+- Python HTMLParser parse of all 7 product HTML pages: passed.
+- French, Arabic and English flattened translation key/placeholder parity: passed (525 keys).
+- Static regression assertions for custom select styling, card rhythm and non-scrolling Kanban: passed.
+- Byte-for-byte comparison against the incoming ZIP for 76 backend/script/dependency files: passed.
+
+Limitations
+- Playwright/Chromium navigation was blocked by the sandbox policy for both local HTTP and file URLs, so no rendered visual browser screenshot or real authenticated workflow verification was possible in this pass.
+- The backend test suite was not run in this pass; the environment previously lacked the `slowapi` dependency required to import the FastAPI application.

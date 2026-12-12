@@ -37,7 +37,21 @@ export function resultEntries(result) {
 }
 export function resultList(result) {
   const entries = resultEntries(result);
-  return h('dl', { class: 'kv' }, entries.map((e) => [h('dt', { i18n: e.labelKey }), h('dd', {}, e.valueKey ? h('span', { i18n: e.valueKey }) : e.value)]));
+  return h('dl', { class: 'result-grid' }, entries.map((e) => h('div', { class: 'result-value' }, h('dt', { i18n: e.labelKey }), h('dd', {}, e.valueKey ? h('span', { i18n: e.valueKey }) : e.value))));
+}
+
+/** Ordered workflow explanation. steps: [{titleKey, textKey, state: 'done'|'current'|''}]. */
+export function workflowSteps(steps) {
+  return h('ol', { class: 'steps' }, steps.map((s, i) => h('li', { class: s.state ? `is-${s.state}` : '' },
+    h('span', { class: 'step-mark', 'aria-hidden': 'true' }, s.state === 'done' ? icon('check') : String(i + 1)),
+    h('div', {}, h('strong', { i18n: s.titleKey }), h('span', { i18n: s.textKey })))));
+}
+
+/** One pill per party showing whether it confirmed the proposed date (icon + text, never colour alone). */
+export function confirmationPills(a) {
+  const pill = (roleKey, done) => h('span', { class: `confirmation ${done ? 'is-done' : ''}` }, icon(done ? 'check' : 'clock'),
+    h('span', { i18n: roleKey }), h('span', { class: 'sr-only' }, ': '), h('span', { class: 'sr-only', i18n: done ? 'appointments.confirmed' : 'appointments.awaiting' }));
+  return h('div', { class: 'confirmations' }, pill('roles.doctor', a.doctor_confirmed), pill('roles.lab', a.lab_confirmed));
 }
 export const resultInline = (result) => resultEntries(result).map((e) => `${t(e.labelKey)}: ${e.valueKey ? t(e.valueKey) : e.value}`).join(' · ') || '—';
 
@@ -81,9 +95,8 @@ export function appointmentsTable(rows, party, reload) {
       ...(party !== 'lab' ? [{ labelKey: 'roles.lab', key: 'lab_name' }] : []),
       { labelKey: 'appointments.requested_date', render: (a) => formatDateTime(a.requested_date) },
       { labelKey: 'appointments.proposed_date', render: (a) => (a.proposed_date ? formatDateTime(a.proposed_date) : '—') },
-      { labelKey: 'appointments.confirmations', render: (a) => h('div', { class: 'badge-row' },
-        badge('roles.doctor', a.doctor_confirmed ? 'success' : '', true), badge('roles.lab', a.lab_confirmed ? 'success' : '', true)) },
-      { labelKey: 'common.status', render: (a) => statusBadge('appointment', a.status) },
+      { labelKey: 'appointments.confirmations', render: (a) => confirmationPills(a) },
+      { labelKey: 'common.status', render: (a) => h('span', { title: t(`appointments.help.${a.status}`) }, statusBadge('appointment', a.status)) },
       { labelKey: 'common.actions', render: (a) => appointmentActions(a, party, reload) },
     ],
     rows,
@@ -119,3 +132,12 @@ export function settingsSection(container, ctx) {
       h('p', { class: 'disclaimer', i18n: 'settings.session_note' })),
     h('div', { class: 'card' }, h('h2', { i18n: 'settings.change_password' }), form)));
 }
+
+export const appointmentFlow = () => workflowSteps([
+  { titleKey: 'appointments.flow_1', textKey: 'appointments.flow_1_text' },
+  { titleKey: 'appointments.flow_2', textKey: 'appointments.flow_2_text' },
+  { titleKey: 'appointments.flow_3', textKey: 'appointments.flow_3_text' }]);
+
+const APPOINTMENT_STATUSES = ['pending', 'confirmed_by_lab', 'confirmed_by_doctor', 'finalized', 'cancelled'];
+export const statusGuide = () => h('div', { class: 'card' }, h('h2', { i18n: 'appointments.status_guide' }),
+  h('dl', { class: 'kv' }, APPOINTMENT_STATUSES.map((st) => [h('dt', {}, statusBadge('appointment', st)), h('dd', { class: 'muted', i18n: `appointments.help.${st}` })])));
