@@ -84,17 +84,18 @@ def seed(db: Session, password: str) -> dict:
         db.add(p); db.flush()
         return u, p
 
-    def lab(username, name, address, services, approved=True):
+    def lab(username, name, address, services, approved=True, at=(None, None)):
         u = _user(db, username, "lab", password, is_approved=approved)
-        p = LabProfile(user_id=u.id, lab_name=name, address=address, phone=None, services=services)
+        p = LabProfile(user_id=u.id, lab_name=name, address=address, phone=None, services=services,
+                       latitude=at[0], longitude=at[1])
         db.add(p); db.flush()
         return u, p
 
     d1u, d1 = doctor("dr_benali", "Dr Démo Benali", "Maladies infectieuses", "DEMO-0001")
     d2u, d2 = doctor("dr_haddad", "Dr Démo Haddad", "Hépato-gastro-entérologie", "DEMO-0002")
     doctor("dr_pending", "Dr Démo En Attente", "Médecine interne", "DEMO-0003", approved=False)
-    l1u, l1 = lab("lab_nord", "Laboratoire Démo Nord", "Adresse fictive n°1 (démo)", "Charge virale VIH, CD4, ADN VHB, ARN VHC")
-    l2u, l2 = lab("lab_sud", "Laboratoire Démo Sud", "Adresse fictive n°2 (démo)", "Sérologies hépatites B et C, ARN VHC")
+    l1u, l1 = lab("lab_nord", "Laboratoire Démo Nord", "Adresse fictive n°1 (démo)", "Charge virale VIH, CD4, ADN VHB, ARN VHC", at=(35.556, 6.174))
+    l2u, l2 = lab("lab_sud", "Laboratoire Démo Sud", "Adresse fictive n°2 (démo)", "Sérologies hépatites B et C, ARN VHC", at=(35.435, 7.143))
     lab("lab_pending", "Laboratoire Démo En Attente", "Adresse fictive n°3 (démo)", "—", approved=False)
     _user(db, "tech_nord", "lab", password, is_approved=True, parent_id=l1u.id)
 

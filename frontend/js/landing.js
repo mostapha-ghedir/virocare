@@ -6,8 +6,10 @@
 //   3. LAB FINDER     — discovery rail + atelier map + selected-laboratory dossier
 // The videos section keeps its in-page theatre (thumbnails → player in the page).
 import { api } from './api.js';
-import { bdi, h, handleForm, icon, initPublicPage, mount, refreshIcons, renderAsync, toast } from './app.js';
+import { bdi, h, icon, initPublicPage, refreshIcons, renderAsync, toast } from './app.js';
 import { paginate } from './pager.js';
+import { renderLabs } from './labmap.js';
+import { initQa } from './qa.js';
 import { applyTranslations, formatDate, formatDateTime, getLanguage, t } from './i18n.js';
 
 await initPublicPage();
@@ -184,244 +186,79 @@ section('articles-list', () => api.publicGet('/api/public/content').then((rows) 
     return HUB.host;
   });
 
-// ================================================================ 2. CONSULTATION (composer + journey + library)
-const QaLibrary = { host: null, filter: null, search: null, chips: null };
+// ================================================================ 2. ASK A DOCTOR (see qa.js)
+initQa();
 
-// ---- composer: live character meter (the writing surface gives instant feedback) ----
-const qText = document.getElementById('q-text');
-const qBar = document.getElementById('q-meter-bar');
-const qCounter = document.getElementById('q-counter');
-function syncMeter() {
-  if (!qText || !qBar || !qCounter) return;
-  const len = qText.value.length;
-  qCounter.textContent = String(len);
-  qBar.style.width = `${Math.min(100, (len / 1000) * 100)}%`;
-  qBar.parentElement?.classList.toggle('is-full', len >= 1000);
-}
-qText?.addEventListener('input', syncMeter);
-syncMeter();
-
-// the visible control is the radio-card set; #q-cat mirrors it for scripts and query hooks
-const qCat = document.getElementById('q-cat');
-const askFormEl = document.getElementById('ask-form');
-const qRadios = [...(askFormEl?.querySelectorAll('input[type=radio][name=category]') || [])];
-if (qCat && qRadios.length) {
-  qCat.replaceChildren(...qRadios.map((r) => h('option', { value: r.value }, r.value)));
-  const syncCat = () => { qCat.value = qRadios.find((r) => r.checked)?.value || 'general'; };
-  askFormEl.addEventListener('change', syncCat);
-  qCat.addEventListener('change', () => {
-    const hit = qRadios.find((r) => r.value === qCat.value);
-    if (hit) hit.checked = true;
-  });
-  syncCat();
-}
-
-// ---- answer library ----
-function renderChips() {
-  if (!QaLibrary.chips || !QaLibrary.filter) return;
-  const value = QaLibrary.filter.value;
-  const options = [['', 'qa.all_categories'], ['general', 'qa.cat_general'], ['hiv', 'qa.cat_hiv'], ['hbv', 'qa.cat_hbv'], ['hcv', 'qa.cat_hcv']];
-  QaLibrary.chips.replaceChildren(...options.map(([v, key]) => h('button', {
-    class: `chip${value === v ? ' is-active' : ''}`, type: 'button', role: 'tab', 'aria-selected': String(value === v),
-    onClick: () => { QaLibrary.filter.value = v; qaPage.page = 1; loadAnswered(); },
-  }, h('span', { i18n: key }))));
-  applyTranslations(QaLibrary.chips);
-}
-
-const byline = (q) => (q.answered_by_name
-  ? [t('qa.answered_by', { name: q.answered_by_name }), q.answered_by_specialty ? [' · ', bdi(q.answered_by_specialty)] : null]
-  : [t('qa.answered_anonymous')]);
-
-let qaRows = [];
-const qaPage = { page: 1 };
-function renderAnswers() {
-  const host = document.getElementById('qa-list');
-  if (!host) return;
-  const query = (QaLibrary.search?.value || '').trim().toLowerCase();
-  const rows = qaRows.filter((q) => !query || `${q.text} ${q.answer} ${q.answered_by_name || ''}`.toLowerCase().includes(query));
-  if (!rows.length) { host.replaceChildren(h('div', { class: 'state' }, t('states.empty'))); return; }
-  const { slice, nav } = paginate(rows, qaPage, 5, renderAnswers, 'qa-library');
-  fill(host, slice.map((q) => {
-    const open = QaLibrary.open === q.id;
-    const dir = q.language === 'ar' ? 'rtl' : 'ltr';
-    return h('article', { class: `qx-item${open ? ' is-open' : ''}` },
-      h('button', { class: 'qx-q', type: 'button', 'aria-expanded': String(open), 'aria-controls': `qa-answer-${q.id}`,
-        onClick: () => { QaLibrary.open = open ? null : q.id; renderAnswers(); } },
-        h('span', { class: 'qx-main' },
-          h('span', { class: 'qx-tags' }, h('span', { i18n: `qa.cat_${q.category}` }), bdi(formatDate(q.answered_at))),
-          h('span', { class: 'qx-text', lang: q.language, dir }, q.text)),
-        icon(open ? 'minus' : 'plus')),
-      h('div', { class: 'qx-a', id: `qa-answer-${q.id}`, ...(open ? {} : { hidden: '' }) },
-        h('span', { class: 'qx-doc', 'aria-hidden': 'true' }, icon('stethoscope')),
-        h('div', {}, h('p', { class: 'qx-who' }, ...byline(q)), h('p', { class: 'prewrap', lang: q.language, dir }, q.answer))));
-  }), nav);
-  refreshIcons();
-  applyTranslations(host);
-}
-
-async function loadAnswered() {
-  const host = document.getElementById('qa-list');
-  if (!host || !QaLibrary.filter) return;
-  renderChips();
-  await renderAsync(host, () => api.publicGet('/api/public/questions', { category: QaLibrary.filter.value }),
-    (rows) => { qaRows = rows; queueMicrotask(renderAnswers); return h('div', { class: 'stack' }); });
-}
-
-QaLibrary.host = document.getElementById('qa-list');
-QaLibrary.filter = document.getElementById('qa-filter');
-QaLibrary.search = document.getElementById('qa-search');
-QaLibrary.chips = document.getElementById('qa-chips');
-QaLibrary.filter?.addEventListener('change', loadAnswered);
-QaLibrary.search?.addEventListener('input', () => { qaPage.page = 1; renderAnswers(); });
-document.addEventListener('virocare:languagechange', () => { loadAnswered(); });
-loadAnswered();
-
-// ---- ask a question ----
-const askForm = document.getElementById('ask-form');
-const askCard = document.getElementById('ask-card');
-const trackCard = document.getElementById('track-card');
-handleForm(askForm, async (data) => {
-  const result = await api.post('/api/public/questions', {
-    text: data.get('text'), category: qCat?.value || data.get('category') || 'general', language: getLanguage(), website: data.get('website') || null });
-  const code = h('div', { class: 'code-box', id: 'issued-token' }, result.token);
-  const copy = h('button', { class: 'btn btn-secondary btn-sm', type: 'button', onClick: async () => {
-    try { await navigator.clipboard.writeText(result.token); toast(t('qa.copied'), 'success'); } catch { toast(t('errors.generic'), 'error'); } } },
-    icon('copy'), h('span', { i18n: 'qa.copy' }));
-  mount(askCard, h('div', { class: 'stack', id: 'ask-thanks', role: 'status' },
-    h('h3', {}, icon('check-circle-2'), ' ', h('span', { i18n: 'qa.thanks_title' })),
-    h('p', { i18n: 'qa.thanks_text' }),
-    h('div', {}, h('strong', { i18n: 'qa.token_label' })), code, copy,
-    h('p', { class: 'disclaimer', i18n: 'qa.token_hint' })));
-  const tokenField = document.getElementById('track-form')?.elements?.token;
-  if (tokenField) tokenField.value = result.token;
-  trackCard?.classList.add('is-next');
-  trackCard?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-});
-
-// ---- track a question: a journey timeline over the real backend states ----
-function journey(q) {
-  const answered = q.status === 'answered';
-  const rejected = q.status === 'rejected';
-  const steps = [
-    { state: 'done', icon: 'send', title: 'qa.step_sent' },
-    { state: answered || rejected ? 'done' : 'current', icon: answered || rejected ? 'check' : 'hourglass', title: 'qa.step_review' },
-    rejected ? { state: 'failed', icon: 'x', title: 'qa.status_rejected' }
-      : { state: answered ? 'done' : 'todo', icon: 'message-square-text', title: 'qa.step_answer' },
-  ];
-
-  return h('div', { class: 'stack' },
-    h('ol', { class: 'journey' }, steps.map((s) => h('li', { class: `journey-item is-${s.state}` },
-      h('span', { class: 'journey-node', 'aria-hidden': 'true' }, icon(s.icon)),
-      h('div', { class: 'journey-copy' },
-        h('strong', { i18n: s.title }),
-        s.state === 'current' ? h('p', { i18n: 'qa.status_pending' }) : null)))),
-    h('div', { class: 'journey-question' }, h('strong', { i18n: 'qa.your_question' }), h('p', { class: 'prewrap', dir: 'auto' }, q.text),
-      q.status === 'answered' && q.answered_at ? h('span', { class: 'journey-when' }, bdi(formatDateTime(q.answered_at))) : null),
-    q.answer ? h('div', { class: 'journey-answer' },
-      h('strong', { i18n: 'qa.answer' }), h('p', { class: 'prewrap', dir: 'auto' }, q.answer),
-      h('p', { class: 'who' }, q.answered_by_name ? t('qa.answered_by', { name: q.answered_by_name }) : t('qa.answered_anonymous'),
-        ' · ', bdi(formatDate(q.answered_at)))) : null);
-}
-
-const trackResult = document.getElementById('track-result');
-handleForm(document.getElementById('track-form'), async (data) => {
-  const q = await api.publicGet(`/api/public/questions/track/${encodeURIComponent(String(data.get('token')).trim())}`);
-  mount(trackResult, journey(q));
-});
-
-// ================================================================ 3. LAB FINDER (discovery + atelier map + dossier)
-const mapLink = (l) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(labWhere(l))}`;
-const hasCoords = (l) => typeof l.latitude === 'number' && typeof l.longitude === 'number';
-const labWhere = (l) => (hasCoords(l) ? `${l.latitude},${l.longitude}` : l.address);
-const labMapSrc = (l) => `https://maps.google.com/maps?q=${encodeURIComponent(labWhere(l))}&z=15&output=embed`;
-const servicesOf = (lab) => String(lab.services || '').split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean);
-
-const labState = { page: 1, query: '', service: '', selected: null };
-section('labs-list', () => api.publicGet('/api/public/labs'),
-  (labs) => {
-    const list = h('div', { class: 'lx-list' });
-    const chips = h('div', { class: 'lx-chips' });
-    const map = h('iframe', { class: 'lab-map', title: t('landing.labs_title'), loading: 'lazy' });
-    const info = h('div', { class: 'lx-info', 'aria-live': 'polite' });
-    const search = h('input', { type: 'search', class: 'lx-search', value: labState.query, i18nPlaceholder: 'common.search', i18nAriaLabel: 'common.search' });
-    search.addEventListener('input', () => { labState.query = search.value; labState.page = 1; draw(); });
-    const services = [...new Set(labs.flatMap(servicesOf))];
-
-    function select(lab) {
-      labState.selected = lab.id;
-      if (map.getAttribute('src') !== labMapSrc(lab)) map.src = labMapSrc(lab);
-      const copy = async () => { try { await navigator.clipboard.writeText(lab.address); toast(t('qa.copied'), 'success'); } catch { toast(t('errors.generic'), 'error'); } };
-      const link = (href, name, key, cls = 'btn-secondary') => h('a', { class: `btn btn-sm ${cls}`, href, target: '_blank', rel: 'noopener noreferrer' }, icon(name), h('span', { i18n: key }));
-      fill(info,
-        h('div', {}, h('h3', {}, lab.lab_name), h('p', {}, lab.address || '—'),
-          lab.phone ? h('a', { class: 'ltr', href: `tel:${lab.phone.replace(/[^+\d]/g, '')}` }, lab.phone) : null),
-        h('div', { class: 'lx-tags' }, servicesOf(lab).map((x) => h('span', {}, x))),
-        h('div', { class: 'lx-actions' },
-          link(`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(labWhere(lab))}`, 'navigation', 'landing.directions', ''),
-          link(mapLink(lab), 'map', 'landing.open_map'),
-          h('button', { class: 'btn btn-sm btn-secondary', type: 'button', onClick: copy }, icon('copy'), h('span', { i18n: 'landing.copy_address' }))));
-      list.querySelectorAll('[data-lab]').forEach((c) => c.setAttribute('aria-pressed', String(Number(c.dataset.lab) === lab.id)));
-      applyTranslations(info); refreshIcons();
-    }
-
-    function draw() {
-      const q = labState.query.trim().toLowerCase();
-      const rows = labs.filter((l) => (!labState.service || servicesOf(l).includes(labState.service))
-        && (!q || `${l.lab_name} ${l.address} ${l.services || ''}`.toLowerCase().includes(q)));
-      fill(chips, ['', ...services].map((x) => h('button', { class: 'lx-chip', type: 'button', 'aria-pressed': String(labState.service === x),
-        onClick: () => { labState.service = x; labState.page = 1; draw(); } }, x || t('landing.all_services'))));
-      const { slice, nav } = paginate(rows, labState, 4, draw, 'labs');
-      fill(list, slice.map((lab) => h('button', { class: 'card lx-card', type: 'button', dataset: { lab: String(lab.id) }, onClick: () => { select(lab); if (window.matchMedia('(max-width: 900px)').matches) info.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } },
-        icon('map-pin'), h('span', {}, h('strong', {}, lab.lab_name), h('small', {}, lab.address || '')))),
-        rows.length ? null : h('p', { class: 'state' }, t('states.empty')), nav);
-      const current = rows.find((l) => l.id === labState.selected) || slice[0];
-      if (current) select(current);
-      refreshIcons(); applyTranslations(list);
-    }
-
-    queueMicrotask(draw);
-    return h('div', { class: 'lx' },
-      h('div', { class: 'lx-side' }, search, chips, list),
-      h('div', { class: 'lx-view' }, h('div', { class: 'map-frame' }, h('p', { class: 'map-fallback', i18n: 'landing.map_fallback' }), map), info));
-  });
+// ================================================================ 3. LAB EXPLORER (see labmap.js)
+section('labs-list', () => api.publicGet('/api/public/labs'), renderLabs);
 
 // ================================================================ 4. VIDEOS — screening room: one stage, paged playlist
 const vidState = { page: 1, category: '', current: null };
 section('videos-list', () => api.publicGet('/api/public/videos'),
   (videos) => {
-    const stage = h('div', { class: 'vx-stage' });
-    const list = h('div', { class: 'vx-list' });
-    const chips = h('div', { class: 'vx-chips' });
+    const feature = h('div', { class: 'ms-feature', id: 'ms-feature' });
+    const shelf = h('div', { class: 'ms-shelf' });
+    const tabs = h('div', { class: 'ms-tabs', role: 'group' });
     const isLocal = (v) => v.video_url.includes('/api/public/media/');
-    const label = (c) => categoryLabel(c);
 
-    function show(v, autoplay) {
+    // Local files show a real frame and duration; external links get a typographic cover, never a fake image.
+    function cover(v) {
+      const box = h('span', { class: 'ms-cover', dataset: { cat: v.category || '' } }, h('b', {}, categoryLabel(v.category)));
+      if (isLocal(v)) {
+        const frame = h('video', { src: `${v.video_url}#t=0.5`, preload: 'metadata', tabindex: '-1' });
+        const time = h('em', { class: 'ms-time ltr', hidden: '' });
+        frame.muted = true;
+        frame.addEventListener('loadedmetadata', () => {
+          const sec = Math.round(frame.duration);
+          if (Number.isFinite(sec)) { time.textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`; time.hidden = false; }
+        });
+        box.append(frame, time);
+      }
+      box.append(h('i', { class: 'ms-play' }, icon(isLocal(v) ? 'play' : 'external-link')));
+      return box;
+    }
+
+    function poster(v) {
+      const attrs = { class: 'ms-poster', 'aria-label': `${t('landing.watch_video')}: ${pick(v, 'title')}` };
+      if (!isLocal(v)) return h('a', { ...attrs, href: v.video_url, target: '_blank', rel: 'noopener noreferrer' }, cover(v));
+      const button = h('button', { ...attrs, type: 'button' }, cover(v));
+      button.addEventListener('click', () => button.replaceWith(h('video', { class: 'ms-poster', controls: '', autoplay: '', playsinline: '', src: v.video_url })));
+      return button;
+    }
+
+    function show(v) {
       vidState.current = v.id;
-      const title = pick(v, 'title');
-      fill(stage,
-        isLocal(v) ? h('video', { class: 'vx-screen', controls: '', playsinline: '', preload: 'metadata', src: v.video_url, ...(autoplay ? { autoplay: '' } : {}) })
-          : h('a', { class: 'vx-screen vx-external', 'aria-label': pick(v, 'title'), href: v.video_url, target: '_blank', rel: 'noopener noreferrer' }, icon('external-link'), h('span', { i18n: 'landing.watch_video' })),
-        h('h3', {}, title), h('p', {}, label(v.category)),
-        isLocal(v) ? null : h('p', { i18n: 'landing.external_notice' }));
-      list.querySelectorAll('[data-video]').forEach((c) => c.setAttribute('aria-pressed', String(Number(c.dataset.video) === v.id)));
-      applyTranslations(stage); refreshIcons();
+      const related = videos.filter((x) => x.id !== v.id && x.category === v.category).slice(0, 3);
+      const description = pick(v, 'content');
+      fill(feature, poster(v),
+        h('div', { class: 'ms-info' },
+          h('p', { class: 'ms-meta' }, h('span', {}, categoryLabel(v.category)), v.created_at ? bdi(formatDate(v.created_at)) : null),
+          h('h3', {}, pick(v, 'title')),
+          description ? h('p', { class: 'ms-desc' }, excerpt(description, 320)) : null,
+          isLocal(v) ? null : h('p', { class: 'ms-note', i18n: 'landing.external_notice' }),
+          related.length ? h('div', { class: 'ms-related' }, related.map((x) =>
+            h('button', { type: 'button', onClick: () => show(x) }, icon('corner-down-right'), h('span', {}, pick(x, 'title'))))) : null));
+      shelf.querySelectorAll('[data-video]').forEach((c) => c.setAttribute('aria-pressed', String(Number(c.dataset.video) === v.id)));
+      applyTranslations(feature); refreshIcons();
     }
 
     function draw() {
       const rows = videos.filter((v) => !vidState.category || v.category === vidState.category);
-      fill(chips, ['', ...orderedCategories(videos)].map((c) => h('button', { class: 'vx-chip', type: 'button', 'aria-pressed': String(vidState.category === c),
-        onClick: () => { vidState.category = c; vidState.page = 1; draw(); } }, c ? label(c) : t('qa.all_categories'))));
-      const { slice, nav } = paginate(rows, vidState, 4, draw, 'videos');
-      fill(list, slice.map((v) => h('button', { class: 'card vx-card', type: 'button', dataset: { video: String(v.id) }, onClick: () => show(v, true) },
-        h('span', { class: 'vx-thumb' }, isLocal(v) ? h('video', { src: `${v.video_url}#t=0.5`, preload: 'metadata', muted: '', tabindex: '-1' }) : null, icon(isLocal(v) ? 'play' : 'external-link')),
-        h('span', {}, h('strong', {}, pick(v, 'title')), h('small', {}, label(v.category))))), nav);
+      fill(tabs, ['', ...orderedCategories(videos)].map((c) => h('button', { type: 'button', 'aria-pressed': String(vidState.category === c),
+        onClick: () => { vidState.category = c; vidState.page = 1; vidState.current = null; draw(); } },
+        h('span', {}, c ? categoryLabel(c) : t('qa.all_categories')), h('sup', {}, String(c ? videos.filter((v) => v.category === c).length : videos.length)))));
+      const { slice, nav } = paginate(rows, vidState, 5, draw, 'videos');
+      shelf.dataset.count = String(slice.length);
+      fill(shelf, slice.map((v) => h('button', { class: 'card ms-entry', type: 'button', dataset: { video: String(v.id) },
+        onClick: () => { show(v); feature.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } },
+        cover(v), h('strong', {}, pick(v, 'title')), h('small', {}, categoryLabel(v.category)))), nav);
       const current = rows.find((v) => v.id === vidState.current) || slice[0];
-      if (current) show(current, false);
+      if (current) show(current);
       refreshIcons();
     }
 
     queueMicrotask(draw);
-    return h('div', { class: 'vx' }, chips, h('div', { class: 'vx-body' }, stage, list));
+    return h('div', { class: 'ms' }, tabs, feature, shelf);
   });
 
 refreshIcons(); applyTranslations();

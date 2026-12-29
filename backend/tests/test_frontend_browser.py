@@ -65,6 +65,8 @@ def page(servers):
     with sync_playwright() as p:
         browser = p.chromium.launch(args=["--no-sandbox"])
         context = browser.new_context(viewport={"width": 1280, "height": 900})
+        # map tiles are third-party: tests must not depend on the network
+        context.route("https://tile.openstreetmap.org/**", lambda r: r.fulfill(body=bytes.fromhex("89504e470d0a1a0a0000000d4948445200000001000000010804000000b51c0c020000000b4944415478da63fcff1f0003030200efa1a65b0000000049454e44ae426082"), content_type="image/png"))
         pg = context.new_page()
         pg.problems = []
         pg.on("console", lambda m: pg.problems.append(f"console.{m.type}: {m.text}") if m.type in ("error", "warning") else None)

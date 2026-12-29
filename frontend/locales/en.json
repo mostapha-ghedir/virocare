@@ -110,7 +110,9 @@
     "aside_p3": "Results reach the patient only after the doctor releases them.",
     "role_patient_desc": "Follow appointments and released results",
     "role_doctor_desc": "Manage patients, requests and results",
-    "role_lab_desc": "Process requests and enter results"
+    "role_lab_desc": "Process requests and enter results",
+    "latitude": "Latitude (optional)",
+    "longitude": "Longitude (optional)"
   },
   "roles": {
     "admin": "Administrator",
@@ -356,7 +358,14 @@
     "map_fallback": "Map not showing? Use the open map button.",
     "directions": "Directions",
     "copy_address": "Copy address",
-    "all_services": "All services"
+    "all_services": "All services",
+    "fit_labs": "Fit to laboratories",
+    "my_location": "My location",
+    "location_failed": "Location unavailable.",
+    "no_location": "No map position has been set.",
+    "reset_filters": "Reset filters",
+    "zoom_in": "Zoom in",
+    "zoom_out": "Zoom out"
   },
   "qa": {
     "title": "Ask a doctor",
@@ -390,9 +399,10 @@
     "answer": "Answer",
     "read_answer": "Show the answer",
     "track_waiting": "Waiting for a doctor to review it.",
-    "step_sent": "Question sent",
-    "step_review": "Doctor review",
-    "step_answer": "Answer"
+    "step_sent": "Received",
+    "step_review": "Under medical review",
+    "step_answer": "Answered",
+    "ask_another": "Ask another question"
   },
   "dash": {
     "title_doctor": "VIROCARE — Doctor space",

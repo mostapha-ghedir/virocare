@@ -32,7 +32,8 @@ handleForm(form, async (data) => {
     Object.assign(payload, { specialty: String(data.get('specialty')), license_number: String(data.get('license_number')) });
   } else {
     Object.assign(payload, { lab_name: String(data.get('lab_name')), address: String(data.get('address')),
-      services: optional(data.get('services')), phone: optional(data.get('phone')) });
+      services: optional(data.get('services')), phone: optional(data.get('phone')),
+      latitude: optional(data.get('latitude')) && Number(data.get('latitude')), longitude: optional(data.get('longitude')) && Number(data.get('longitude')) });
   }
   const result = await api.register(payload);
   window.location.replace(result.user.is_approved ? 'login.html?registered=1' : 'login.html?pending=1');

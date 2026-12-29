@@ -149,7 +149,7 @@ def prepare(root: Path, reseed: bool) -> str:
     run_step("database schema (migrations)", [sys.executable, "-m", "scripts.init_db"], root)
     if first_run or reseed:
         password = secrets.token_urlsafe(9) + "aA1"
-        command = [sys.executable, "-m", "scripts.seed_data", "--password", password]
+        command = [sys.executable, "-m", "scripts.seed_data", f"--password={password}"]
         if reseed:
             command.append("--reset")
         run_step("synthetic demo data" + (" (database wiped first)" if reseed else ""), command, root)

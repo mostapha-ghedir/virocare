@@ -110,7 +110,9 @@
     "aside_p3": "Les résultats n'atteignent le patient qu'après leur communication par le médecin.",
     "role_patient_desc": "Suivre rendez-vous et résultats communiqués",
     "role_doctor_desc": "Gérer patients, demandes et résultats",
-    "role_lab_desc": "Traiter les demandes et saisir les résultats"
+    "role_lab_desc": "Traiter les demandes et saisir les résultats",
+    "latitude": "Latitude (facultatif)",
+    "longitude": "Longitude (facultatif)"
   },
   "roles": {
     "admin": "Administrateur",
@@ -356,7 +358,14 @@
     "map_fallback": "La carte ne s’affiche pas ? Utilisez « ouvrir la carte ».",
     "directions": "Itinéraire",
     "copy_address": "Copier l’adresse",
-    "all_services": "Tous les services"
+    "all_services": "Tous les services",
+    "fit_labs": "Voir tous les laboratoires",
+    "my_location": "Ma position",
+    "location_failed": "Position indisponible.",
+    "no_location": "Position non renseignée sur la carte.",
+    "reset_filters": "Réinitialiser les filtres",
+    "zoom_in": "Zoom avant",
+    "zoom_out": "Zoom arrière"
   },
   "qa": {
     "title": "Posez votre question à un médecin",
@@ -390,9 +399,10 @@
     "answer": "Réponse",
     "read_answer": "Afficher la réponse",
     "track_waiting": "En attente de relecture par un médecin.",
-    "step_sent": "Question envoyée",
-    "step_review": "Examen par un médecin",
-    "step_answer": "Réponse"
+    "step_sent": "Question reçue",
+    "step_review": "En cours d’examen médical",
+    "step_answer": "Répondue",
+    "ask_another": "Poser une autre question"
   },
   "dash": {
     "title_doctor": "VIROCARE — Espace médecin",

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' http://localhost:8000 http://127.0.0.1:8000; frame-src https://maps.google.com https://www.google.com; media-src 'self' http://localhost:8000 http://127.0.0.1:8000; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: https://tile.openstreetmap.org; connect-src 'self' http://localhost:8000 http://127.0.0.1:8000; frame-src https://maps.google.com https://www.google.com; media-src 'self' http://localhost:8000 http://127.0.0.1:8000; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="referrer" content="no-referrer">
   <meta name="color-scheme" content="light">
   <meta name="description" content="ViroCare — confidential viral hepatitis care (HIV, HBV, HCV) connecting patients, doctors and laboratories.">
@@ -13,8 +13,9 @@
   <link rel="stylesheet" href="css/dashboard.css?v=rev2026c">
   <link rel="stylesheet" href="css/auth.css?v=rev2026c">
   <link rel="stylesheet" href="css/responsive.css?v=rev2026c">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="css/public.css?v=rev2026c">
-  <link rel="stylesheet" href="css/sections.css?v=rev2026e">
+  <link rel="stylesheet" href="css/sections.css?v=rev2026h">
 </head>
 <body class="public-page">
   <a class="skip-link" href="#main-content" data-i18n="common.skip_to_content"></a>
@@ -100,79 +101,47 @@
 
     <section id="qa" class="section section-alt"><div class="container">
       <div class="section-head"><h2 data-i18n="qa.title"></h2><p data-i18n="qa.intro"></p></div>
-      <div class="qx">
-        <div class="qx-top">
-          <!-- 1. the composer -->
-          <div class="composer" id="ask-card">
-            <div class="composer-head">
-              <span class="composer-step">1</span>
-              <div><h3 data-i18n="qa.question_label"></h3><p data-i18n="qa.question_hint"></p></div>
+      <div class="ad-desk">
+        <div class="ad-pane" id="ask-card">
+          <h3 data-i18n="qa.question_label"></h3>
+          <form id="ask-form" novalidate>
+            <label class="sr-only" for="q-text" data-i18n="qa.question_label"></label>
+            <div class="ad-write">
+              <textarea id="q-text" name="text" dir="auto" rows="5" required minlength="10" maxlength="1000" aria-describedby="q-status"></textarea>
+              <div class="ad-count" id="q-status" data-state="idle"><span data-i18n="qa.question_hint"></span><span dir="ltr"><b id="q-counter">0</b>/1000</span></div>
             </div>
-            <div class="composer-body">
-              <form id="ask-form" novalidate>
-                <label class="sr-only" for="q-text" data-i18n="qa.question_label"></label>
-                <div class="desk">
-                  <textarea id="q-text" name="text" rows="5" required minlength="10" maxlength="1000" ></textarea>
-                  <div class="desk-foot">
-                    <span class="desk-meter" dir="ltr"><span class="desk-bar" aria-hidden="true"><i id="q-meter-bar"></i></span><span id="q-counter">0</span>/1000</span>
-                  </div>
-                </div>
-                <span class="error-text" data-error-for="text"></span>
-                <fieldset class="topic-pick mt-6">
-                  <legend data-i18n="qa.category_label"></legend>
-                  <label class="topic-option"><input type="radio" name="category" value="general" checked><span data-i18n="qa.cat_general"></span></label>
-                  <label class="topic-option"><input type="radio" name="category" value="hiv"><span data-i18n="qa.cat_hiv"></span></label>
-                  <label class="topic-option"><input type="radio" name="category" value="hbv"><span data-i18n="qa.cat_hbv"></span></label>
-                  <label class="topic-option"><input type="radio" name="category" value="hcv"><span data-i18n="qa.cat_hcv"></span></label>
-                </fieldset>
-                <select id="q-cat" name="category" class="sr-only" tabindex="-1" data-i18n-aria-label="qa.category_label"></select>
-                <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
-                <div class="composer-note"><i data-lucide="shield-check" aria-hidden="true"></i><p data-i18n="qa.privacy_notice"></p></div>
-                <div class="alert alert-error" data-form-error hidden role="alert"></div>
-                <div class="composer-submit">
-                  <button class="btn btn-lg" type="submit"><i data-lucide="send" aria-hidden="true"></i><span data-i18n="qa.submit"></span></button>
-                  <span class="submit-hint" data-i18n="landing.qa_public_note"></span>
-                </div>
-              </form>
+            <span class="error-text" data-error-for="text"></span>
+            <fieldset class="ad-topics"><legend data-i18n="qa.category_label"></legend><label class="ad-topic"><input type="radio" name="category" value="general" checked><span data-i18n="qa.cat_general"></span></label><label class="ad-topic"><input type="radio" name="category" value="hiv"><span data-i18n="qa.cat_hiv"></span></label><label class="ad-topic"><input type="radio" name="category" value="hbv"><span data-i18n="qa.cat_hbv"></span></label><label class="ad-topic"><input type="radio" name="category" value="hcv"><span data-i18n="qa.cat_hcv"></span></label></fieldset>
+            <select id="q-cat" name="category" class="sr-only" tabindex="-1" data-i18n-aria-label="qa.category_label"></select>
+            <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
+            <p class="ad-privacy"><i data-lucide="shield-check" aria-hidden="true"></i><span data-i18n="qa.privacy_notice"></span></p>
+            <div class="alert alert-error" data-form-error hidden role="alert"></div>
+            <div class="ad-send">
+              <button class="btn" type="submit"><i data-lucide="send" aria-hidden="true"></i><span data-i18n="qa.submit"></span></button>
+              <span data-i18n="landing.qa_public_note"></span>
             </div>
-          </div>
-          <!-- 2. the journey -->
-          <div class="journey-card" id="track-card">
-            <div class="journey-head">
-              <span class="composer-step">2</span>
-              <div><h3 data-i18n="qa.track_title"></h3><p data-i18n="qa.token_hint"></p></div>
-            </div>
-            <form id="track-form" class="journey-form" novalidate>
-              <div class="field">
-                <label for="t-token" data-i18n="qa.track_label"></label>
-                <input id="t-token" name="token" class="ltr" required autocomplete="off" spellcheck="false" maxlength="64">
-                <span class="error-text" data-error-for="token"></span>
-              </div>
-              <div class="alert alert-error" data-form-error hidden role="alert"></div>
-              <button class="btn btn-secondary" type="submit"><i data-lucide="search" aria-hidden="true"></i><span data-i18n="qa.track_submit"></span></button>
-            </form>
-            <div id="track-result" class="journey-result" aria-live="polite"></div>
-          </div>
+          </form>
         </div>
-        <!-- 3. the answer library -->
-        <div class="qx-library" id="qa-library">
-          <div class="qx-side">
-            <div class="qa-chips qx-chips" role="tablist" data-i18n-aria-label="qa.category_label" id="qa-chips"></div>
-            <div class="library-search">
-              <label class="sr-only" for="qa-filter" data-i18n="qa.category_label"></label>
-              <select id="qa-filter" class="sr-only">
-                <option value="" data-i18n="qa.all_categories"></option>
-                <option value="general" data-i18n="qa.cat_general"></option>
-                <option value="hiv" data-i18n="qa.cat_hiv"></option>
-                <option value="hbv" data-i18n="qa.cat_hbv"></option>
-                <option value="hcv" data-i18n="qa.cat_hcv"></option>
-              </select>
-              <input type="search" id="qa-search" data-i18n-placeholder="common.search" data-i18n-aria-label="common.search" autocomplete="off">
-            </div>
-          </div>
-          <h3 class="qa-answers-title" data-i18n="qa.answered_title"></h3>
-          <div id="qa-list"></div>
+        <div class="ad-pane ad-track" id="track-card">
+          <h3 data-i18n="qa.track_title"></h3>
+          <form id="track-form" novalidate>
+            <label for="t-token" data-i18n="qa.track_label"></label>
+            <div class="ad-code"><input id="t-token" name="token" class="ltr" required autocomplete="off" spellcheck="false" maxlength="64">
+              <button class="btn btn-secondary" type="submit"><i data-lucide="search" aria-hidden="true"></i><span data-i18n="qa.track_submit"></span></button></div>
+            <span class="error-text" data-error-for="token"></span>
+            <div class="alert alert-error" data-form-error hidden role="alert"></div>
+          </form>
+          <div id="track-result" aria-live="polite"></div>
+          <p class="ad-reassure"><i data-lucide="key-round" aria-hidden="true"></i><span data-i18n="qa.token_hint"></span></p>
         </div>
+      </div>
+      <div class="ad-archive" id="qa-library">
+        <h3 data-i18n="qa.answered_title"></h3>
+        <div class="ad-toolbar">
+          <input type="search" id="qa-search" data-i18n-placeholder="common.search" data-i18n-aria-label="common.search" autocomplete="off">
+          <div class="ad-filters" id="qa-chips" role="group" data-i18n-aria-label="qa.category_label"></div>
+        </div>
+        <div id="qa-list"></div>
       </div>
     </div></section>
 
@@ -205,6 +174,7 @@
     <div class="footer-bottom"><div class="container"><span data-i18n="landing.footer"></span><span data-i18n="landing.footer_academic"></span></div></div>
   </footer>
   <script src="vendor/lucide.min.js"></script>
-  <script type="module" src="js/landing.js?v=rev2026e"></script>
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script type="module" src="js/landing.js?v=rev2026h"></script>
 </body>
 </html>
