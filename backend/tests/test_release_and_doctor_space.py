@@ -5,56 +5,26 @@ from backend.tests.helpers import create_user, login, new_request, profile
 from backend.tests.test_lab import validated_result
 
 
-# ======================= doctor releases a result to the patient =======================
+# ======================= a correction withdraws the result from doctor AND patient until it is transmitted again
 def transmitted(client, world, session):
     lr, res, h = validated_result(client, world, session)
     client.put(f"/api/lab/results/{res['id']}/transmit", headers=h)
     return lr, res, h
 
 
-def test_release_requires_transmission_by_the_lab(client, world, session):
-    lr, res, h = validated_result(client, world, session)          # validated, NOT transmitted
-    r = client.put(f"/api/doctor/results/{res['id']}/release", headers=login(client, "doc1"))
-    assert r.status_code == 409 and r.json()["error"]["code"] == "result_not_transmitted"
-
-
-def test_release_only_by_the_prescribing_assigned_doctor(client, world, session):
-    lr, res, _ = transmitted(client, world, session)
-    assert client.put(f"/api/doctor/results/{res['id']}/release", headers=login(client, "doc2")).status_code == 404
-    assert client.put("/api/doctor/results/9999/release", headers=login(client, "doc1")).status_code == 404
-    for role_user in ("pat1", "lab1", "tech1"):
-        assert client.put(f"/api/doctor/results/{res['id']}/release", headers=login(client, role_user)).status_code == 403
-    assert client.get("/api/patient/results", headers=login(client, "pat1")).json() == []
-
-
-def test_release_is_one_shot_audited_and_blocked_after_revocation(client, world, session):
-    lr, res, _ = transmitted(client, world, session)
-    dh = login(client, "doc1")
-    assert client.put(f"/api/doctor/results/{res['id']}/release", headers=dh).status_code == 200
-    again = client.put(f"/api/doctor/results/{res['id']}/release", headers=dh)
-    assert again.status_code == 409 and again.json()["error"]["code"] == "already_released"
-    assert "lab_result_released" in [a.action for a in session.scalars(select(AuditLog))]
-
-    lr2, res2, h = validated_result(client, world, session)
-    client.put(f"/api/lab/results/{res2['id']}/transmit", headers=h)
-    client.put(f"/api/doctor/patients/{profile(world.pat).id}/revoke", headers=dh)
-    assert client.put(f"/api/doctor/results/{res2['id']}/release", headers=dh).status_code == 404   # no longer assigned
-
-
-def test_correction_withdraws_release_until_doctor_releases_again(client, world, session):
+def test_correction_withdraws_the_result_from_the_patient_until_it_is_transmitted_again(client, world, session):
     lr, res, h = transmitted(client, world, session)
     dh, ph = login(client, "doc1"), login(client, "pat1")
-    client.put(f"/api/doctor/results/{res['id']}/release", headers=dh)
     assert len(client.get("/api/patient/results", headers=ph).json()) == 1
     client.put(f"/api/lab/results/{res['id']}/correct", headers=h,
                json={"viral_load_hiv": 1200.0, "cd4_count": 480, "hbv_dna": 300.5, "hcv_rna": 50.0, "reason": "Typing error"})
-    assert client.get("/api/patient/results", headers=ph).json() == []        # wrong value no longer visible to the patient
+    assert client.get("/api/patient/results", headers=ph).json() == []          # the wrong value is no longer visible to the patient
     assert client.get("/api/doctor/results", headers=dh).json() == []
     client.put(f"/api/lab/results/{res['id']}/validate", headers=h)
+    assert client.get("/api/patient/results", headers=ph).json() == []          # validated is not enough
     client.put(f"/api/lab/results/{res['id']}/transmit", headers=h)
-    assert client.get("/api/patient/results", headers=ph).json() == []        # still needs the doctor's release
-    client.put(f"/api/doctor/results/{res['id']}/release", headers=dh)
     assert client.get("/api/patient/results", headers=ph).json()[0]["cd4_count"] == 480
+    assert client.get("/api/doctor/results", headers=dh).json()[0]["cd4_count"] == 480
 
 
 # ======================= doctors' professional space =======================

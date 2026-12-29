@@ -113,3 +113,24 @@
   .kanban { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) { .sidebar, .scrim { transition: none; } }
+
+/* ---- request conversation (doctor <-> laboratory) ---- */
+.thread-head { padding-bottom: var(--space-3); border-bottom: 1px solid var(--color-border); }
+.thread-log { display: flex; flex-direction: column; gap: var(--space-3); max-height: 46vh; min-height: 200px; overflow-y: auto;
+  padding: var(--space-3); background: var(--color-surface-sunken); border-radius: var(--radius-lg); }
+.msg { max-width: min(560px, 88%); padding: var(--space-3) var(--space-4); border-radius: var(--radius-lg); background: var(--color-surface);
+  border: 1px solid var(--color-border); box-shadow: var(--shadow-xs); }
+.msg-mine { align-self: flex-end; background: var(--color-primary-soft); border-color: var(--color-info-line); }
+.msg-other { align-self: flex-start; }
+.msg-issue { border-inline-start: 4px solid var(--color-warning); }
+.msg-head { display: flex; justify-content: space-between; gap: var(--space-3); font-size: .85rem; margin-bottom: var(--space-1); }
+.msg p { margin: var(--space-1) 0 0; }
+.msg-system { align-self: center; display: inline-flex; align-items: center; gap: var(--space-2); font-size: .8rem; color: var(--color-text-muted);
+  background: var(--color-surface); border: 1px dashed var(--color-border-strong); border-radius: var(--radius-pill); padding: .15rem .75rem; }
+.thread-composer { display: grid; gap: var(--space-3); }
+.thread-composer textarea { width: 100%; }
+.thread-btn { position: relative; }
+.count-pill { background: var(--color-danger); color: #fff; border-radius: var(--radius-pill); min-width: 1.15rem; height: 1.15rem; font-size: .7rem; display: inline-grid; place-items: center; padding: 0 .3rem; }
+.turn-dot { width: .6rem; height: .6rem; border-radius: 50%; background: var(--color-warning); box-shadow: 0 0 0 3px var(--color-warning-soft); }
+.thread-btn.is-turn { border-color: var(--color-warning); }
+.awaiting-flag { font-size: .75rem; }

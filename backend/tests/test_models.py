@@ -150,3 +150,45 @@ def test_migrations_match_models_exactly(tmp_path, monkeypatch):
     with make_engine(url).connect() as conn:
         diff = compare_metadata(MigrationContext.configure(conn), Base.metadata)
     assert diff == []
+
+
+def test_appointment_migration_converts_legacy_rows_correctly(tmp_path, monkeypatch):
+    """Rows created before the doctor/laboratory split must keep a truthful meaning after the upgrade."""
+    import sqlite3
+    from alembic import command
+    from alembic.config import Config
+    from backend import config as cfg
+
+    url = f"sqlite:///{tmp_path / 'legacy.db'}"
+    monkeypatch.setenv("DATABASE_URL", url)
+    cfg.get_settings.cache_clear()
+    try:
+        command.upgrade(Config("alembic.ini"), "0005")
+        con = sqlite3.connect(tmp_path / "legacy.db")
+        con.execute("INSERT INTO users(id,username,email,hashed_password,role,is_active,is_approved,created_at,updated_at) "
+                    "VALUES (1,'p','p@x.com','x','patient',1,1,'2026-01-01','2026-01-01')")
+        con.execute("INSERT INTO patient_profiles(id,user_id,patient_code,full_name,created_at) VALUES (1,1,'P-111111','P','2026-01-01')")
+        for uid, name, role in ((2, "d", "doctor"), (3, "l", "lab")):
+            con.execute("INSERT INTO users(id,username,email,hashed_password,role,is_active,is_approved,created_at,updated_at) "
+                        f"VALUES ({uid},'{name}','{name}@x.com','x','{role}',1,1,'2026-01-01','2026-01-01')")
+        con.execute("INSERT INTO doctor_profiles(id,user_id,full_name,specialty,license_number,created_at) VALUES (1,2,'D','ID','L1','2026-01-01')")
+        con.execute("INSERT INTO lab_profiles(id,user_id,lab_name,address,created_at) VALUES (1,3,'L','A','2026-01-01')")
+        legacy = [  # (id, status, doctor_confirmed, lab_confirmed, proposed_date)
+            (1, "pending", 0, 0, None), (2, "confirmed_by_doctor", 1, 0, "2030-01-02"), (3, "finalized", 1, 1, "2030-01-03"),
+            (4, "confirmed_by_lab", 0, 1, "2030-01-04"), (5, "cancelled", 0, 0, None)]
+        for i, status, d, l, prop in legacy:
+            con.execute("INSERT INTO appointments(id,patient_id,doctor_id,lab_id,requested_date,proposed_date,doctor_confirmed,lab_confirmed,status,created_at,updated_at) "
+                        "VALUES (?,1,1,1,'2030-01-01',?,?,?,?,'2026-01-01','2026-01-01')", (i, prop, d, l, status))
+        con.commit()
+        con.close()
+        command.upgrade(Config("alembic.ini"), "head")
+        rows = {r[0]: r[1:] for r in sqlite3.connect(tmp_path / "legacy.db").execute(
+            "SELECT id, kind, status, patient_confirmed, proposed_date IS NOT NULL, confirmed_date IS NOT NULL FROM appointments")}
+    finally:
+        cfg.get_settings.cache_clear()
+    assert all(v[0] == "consultation" for v in rows.values())
+    assert rows[1][1:] == ("pending", 1, 1, 0)                 # the patient's own date is the proposal the doctor must answer
+    assert rows[2][1:] == ("confirmed_by_doctor", 0, 1, 0)     # a date the DOCTOR proposed is not claimed as agreed by the patient
+    assert rows[3][1:] == ("finalized", 1, 1, 1)               # everybody had agreed
+    assert rows[4][1:] == ("pending", 0, 1, 0)                 # the laboratory is no longer a party to a consultation
+    assert rows[5][1] == "cancelled"

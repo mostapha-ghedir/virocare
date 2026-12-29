@@ -90,7 +90,7 @@ def test_enum_values_have_labels(locales):
 
 
 def test_validation_messages_from_backend_validators_are_translated(locales):
-    source = "".join((ROOT / f"backend/{f}").read_text() for f in ("utils/validators.py", "schemas/laboratory.py", "schemas/education.py"))
+    source = "".join((ROOT / f"backend/{f}").read_text() for f in ("utils/validators.py", "schemas/laboratory.py", "schemas/education.py", "schemas/communication.py", "schemas/appointment.py"))
     for code in set(re.findall(r'ValueError\("([a-z_]+)"\)', source)):
         assert f"validation.{code}" in locales["en"], code
 

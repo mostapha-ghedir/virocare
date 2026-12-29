@@ -3,13 +3,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from slowapi.middleware import SlowAPIMiddleware
 
 from backend.config import get_settings
-from backend.routers import admin, appointments, auth_router, doctor, doctor_space, lab, notifications, patient, public
+from backend.routers import (admin, appointments, auth_router, doctor, doctor_space, lab, notifications, patient, public,
+                             request_threads)
 from backend.security.rate_limit import limiter
 from backend.utils.exceptions import register_exception_handlers
 
 settings = get_settings()
 
-app = FastAPI(title="VIROCARE API", version="0.5.0",
+app = FastAPI(title="VIROCARE API", version="0.6.0",
               description="Academic prototype. Synthetic data only. Not a certified medical device.")
 app.state.limiter = limiter
 register_exception_handlers(app)
@@ -36,7 +37,7 @@ async def security_headers(request: Request, call_next):
     return response
 
 
-for r in (public, auth_router, patient, doctor, doctor_space, lab, appointments, notifications, admin):
+for r in (public, auth_router, patient, doctor, doctor_space, lab, request_threads, appointments, notifications, admin):
     app.include_router(r.router)
 
 

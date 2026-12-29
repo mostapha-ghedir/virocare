@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 import backend.models  # noqa: F401
 from backend.database import Base, SessionLocal
 from backend.models import (Appointment, AuditLog, DoctorPatient, DoctorPost, DoctorProfile, EducationalContent, LabProfile,
-                            LabRequest, LabResult, MedicalRecord, PatientProfile, PublicQuestion, User)
+                            LabRequest, LabResult, MedicalRecord, PatientProfile, PublicQuestion, RequestMessage, User)
 from backend.security.password import hash_password
 from backend.utils.helpers import utcnow
 
@@ -130,11 +130,10 @@ def seed(db: Session, password: str) -> dict:
         lr = LabRequest(doctor_id=doc.id, patient_id=pat.id, lab_id=lb.id, test_type=test, status="transmitted",
                         requested_at=day(ago + 5), scheduled_at=day(ago + 3))
         db.add(lr); db.flush()
-        # The newest HCV result is transmitted to the doctor but NOT yet released to the patient (demo of the release step).
-        released = None if (pat is p3 and ago == 25) else day(ago) + timedelta(days=1)
+        released = day(ago) + timedelta(hours=1)          # transmitted = visible to the doctor and the patient at once
         db.add(LabResult(lab_request_id=lr.id, entered_by=lb.user_id, validated_by=lb.user_id, created_at=day(ago + 1),
                          validated_at=day(ago), transmitted_at=day(ago) + timedelta(hours=1),
-                         released_at=released, released_by=doc.user_id if released else None, **values))
+                         released_at=released, released_by=lb.user_id, **values))
 
     # Open requests in every state (for the laboratory Kanban)
     def open_request(pat, doc, lb, test, status, **extra):
@@ -142,9 +141,14 @@ def seed(db: Session, password: str) -> dict:
                         requested_at=day(2), **extra)
         db.add(lr); db.flush()
         return lr
-    open_request(p1, d1, l1, "full_panel", "requested", clinical_notes="Contrôle trimestriel (démo).")
-    open_request(p2, d1, l1, "hbv_dna", "approved_by_lab")
-    open_request(p3, d2, l1, "hcv_rna", "scheduled", scheduled_at=now + timedelta(days=2))
+    req_p1 = open_request(p1, d1, l1, "full_panel", "requested", clinical_notes="Contrôle trimestriel (démo).")
+    hbv = open_request(p2, d1, l1, "hbv_dna", "approved_by_lab")
+    # an open conversation: the laboratory needs clinical information, the doctor has to answer
+    db.add(RequestMessage(lab_request_id=hbv.id, sender_user_id=l1u.id, sender_role="lab", kind="issue", issue_type="info_missing",
+                          body="Merci de préciser si le patient est actuellement sous traitement antiviral (information clinique manquante).",
+                          created_at=day(1)))
+    hbv.awaiting = "doctor"
+    req_p3 = open_request(p3, d2, l1, "hcv_rna", "scheduled", scheduled_at=now + timedelta(days=2))
     open_request(p1, d1, l1, "cd4", "sample_collected")
     ip = open_request(p5, d2, l1, "hbv_dna", "in_progress")
     db.add(LabResult(lab_request_id=ip.id, entered_by=l1u.id, hbv_dna=45000.0))      # draft, not validated
@@ -153,15 +157,26 @@ def seed(db: Session, password: str) -> dict:
     open_request(p2, d1, l2, "full_panel", "requested")
     open_request(p5, d2, l1, "cd4", "cancelled")
 
-    # Appointments
-    def appt(pat, doc, lb, **kw):
-        a = Appointment(patient_id=pat.id, doctor_id=doc.id, lab_id=lb.id, requested_date=now + timedelta(days=4), **kw)
-        db.add(a)
-    appt(p1, d1, l1, proposed_date=now + timedelta(days=6), confirmed_date=now + timedelta(days=6), doctor_confirmed=True, lab_confirmed=True, status="finalized", proposed_by=d1u.id)
-    appt(p2, d1, l1, proposed_date=now + timedelta(days=7), doctor_confirmed=True, status="confirmed_by_doctor", proposed_by=d1u.id)
-    appt(p3, d1, l2, status="pending")
-    appt(p4, d1, l1, status="pending", notes="Première consultation (démo).")
-    appt(p5, d2, l1, status="cancelled")
+    # Appointments: the patient sees the DOCTOR first, then the LABORATORY, so these are separate appointments.
+    # Final = the patient AND the provider confirmed the same date. The patient's own request is the first proposal.
+    def appt(pat, *, doctor=None, lab=None, request=None, **kw):
+        fields = dict(kind="consultation" if doctor else "lab_visit", patient_id=pat.id, doctor_id=doctor.id if doctor else None,
+                      lab_id=lab.id if lab else None, lab_request_id=request.id if request else None,
+                      requested_date=now + timedelta(days=4), proposed_date=now + timedelta(days=4), proposed_by=pat.user_id,
+                      patient_confirmed=True, status="pending")
+        fields.update(kw)
+        db.add(Appointment(**fields))
+    soon = now + timedelta(days=6)
+    # consultations
+    appt(p1, doctor=d1, proposed_date=soon, confirmed_date=soon, doctor_confirmed=True, status="finalized", proposed_by=d1u.id)
+    appt(p2, doctor=d1, proposed_date=now + timedelta(days=7), proposed_by=d1u.id, doctor_confirmed=True, patient_confirmed=False, status="confirmed_by_doctor")
+    appt(p3, doctor=d1)
+    appt(p4, doctor=d1, notes="Première consultation (démo).")
+    appt(p5, doctor=d2, status="cancelled")
+    # laboratory visits (for the tests the doctor ordered)
+    appt(p1, lab=l1, request=req_p1)
+    appt(p2, lab=l1, request=hbv, proposed_date=now + timedelta(days=8), proposed_by=l1u.id, lab_confirmed=True, patient_confirmed=False, status="confirmed_by_lab")
+    appt(p3, lab=l1, request=req_p3, proposed_date=soon, confirmed_date=soon, lab_confirmed=True, status="finalized", proposed_by=l1u.id)
 
     # Educational content
     for category, titles, bodies in ARTICLES:

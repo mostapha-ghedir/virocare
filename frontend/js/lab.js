@@ -1,6 +1,7 @@
 import { api } from './api.js';
 import { badge, confirmDialog, dataTable, h, icon, initDashboard, mount, openDialog, renderAsync, statCard, statusBadge } from './app.js';
 import { field, formDialog, num, runAction, text } from './ui_forms.js';
+import { openThread, threadButton } from './thread.js';
 import { formatDate, formatDateTime, t } from './i18n.js';
 import { act, appointmentFlow, appointmentsTable, btn, ltr, resultInline, resultList, settingsSection, testLabel, toIso } from './sections.js';
 
@@ -74,7 +75,10 @@ function requestActions(r, ctx, reload) {
   const step = (key, status, iconName, kind = 'primary') => btn(key, act(() => setStatus(r, status), 'lab.status_updated', reload), { kind, iconName });
   if (r.status === 'requested') out.push(step('lab.approve', 'approved_by_lab', 'check'));
   if (r.status === 'approved_by_lab') out.push(btn('lab.schedule', () => scheduleDialog(r, reload), { kind: 'primary', iconName: 'calendar-plus' }));
-  if (r.status === 'scheduled') out.push(step('lab.collected', 'sample_collected', 'test-tube'));
+  if (r.status === 'scheduled') {
+    out.push(step('lab.collected', 'sample_collected', 'test-tube'));
+    out.push(btn('lab.reschedule', () => scheduleDialog(r, reload), { kind: 'ghost', iconName: 'calendar-clock' }));
+  }
   if (r.status === 'sample_collected') out.push(step('lab.start_analysis', 'in_progress', 'play'));
   if (r.status === 'in_progress') {
     out.push(btn(r.result ? 'lab.edit_results' : 'lab.enter_results', () => resultDialog(r, 'enter', reload), { kind: 'primary', iconName: 'clipboard-pen' }));
@@ -97,6 +101,7 @@ function requestActions(r, ctx, reload) {
         && await runAction(button, () => setStatus(r, 'cancelled'), 'requests.cancelled_ok')) reload();
     }, { kind: 'ghost', iconName: 'x' }));
   }
+  out.push(threadButton(r, 'lab', reload));
   out.push(btn('common.details', () => detailsDialog(r), { kind: 'ghost', iconName: 'eye' }));
   return h('div', { class: 'actions' }, out);
 }
@@ -109,6 +114,7 @@ function kanban(rows, ctx, reload) {
     h('div', { class: 'test-name' }, testLabel(r.test_type)),
     h('div', { class: 'post-meta' }, r.scheduled_at ? `${t('lab.scheduled_at')}: ${formatDateTime(r.scheduled_at)}` : formatDate(r.requested_at)),
     r.result ? badge(`lab.state.${r.result.transmitted_at ? 'transmitted' : r.result.validated_at ? 'validated' : 'draft'}`, r.result.validated_at ? 'success' : 'warning', true) : null,
+    r.awaiting ? badge(r.awaiting === 'lab' ? 'thread.your_turn' : 'thread.their_turn', r.awaiting === 'lab' ? 'warning' : 'info', true) : null,
     requestActions(r, ctx, reload));
   const cancelled = by('cancelled');
   return h('div', { class: 'stack' },
@@ -151,7 +157,8 @@ async function overviewSection(container, ctx) {
         statCard({ iconName: 'inbox', value: count((r) => r.status === 'requested'), labelKey: 'lab.ov_new' }),
         statCard({ iconName: 'microscope', value: count((r) => r.status === 'in_progress' && !r.result?.validated_at), labelKey: 'lab.ov_analysis', tone: 'teal' }),
         statCard({ iconName: 'send', value: count((r) => r.status === 'validated'), labelKey: 'lab.ov_transmit', tone: 'amber' }),
-        statCard({ iconName: 'calendar-check', value: appointments.filter((a) => a.status !== 'cancelled' && a.status !== 'finalized').length, labelKey: 'lab.ov_appointments' })),
+        statCard({ iconName: 'calendar-check', value: appointments.filter((a) => a.status !== 'cancelled' && a.status !== 'finalized').length, labelKey: 'lab.ov_appointments' }),
+        statCard({ iconName: 'messages-square', value: requests.filter((r) => r.awaiting === 'lab' || r.unread_messages > 0).length, labelKey: 'overview.conversations', tone: 'amber' })),
       h('div', { class: 'card' }, h('div', { class: 'card-header' }, h('h2', { i18n: 'lab.ov_todo' })),
         todo.length ? dataTable({ columns: [
           { labelKey: 'common.code', render: (r) => h('span', {}, `#${r.id} `, ltr(r.patient_code)) }, { labelKey: 'requests.test', render: (r) => testLabel(r.test_type) },
@@ -194,6 +201,8 @@ async function techniciansSection(container) {
     h('div', { class: 'toolbar' }, btn('lab.tech_new', () => technicianDialog(load), { kind: 'primary', iconName: 'user-plus', small: false })), list));
   await load();
 }
+
+document.addEventListener('virocare:open-thread', (e) => openThread(e.detail.requestId, 'lab', () => document.querySelector('.nav a[aria-current="page"]')?.click()));
 
 await initDashboard({ role: 'lab', sections: (user) => [
   { id: 'overview', icon: 'layout-dashboard', labelKey: 'nav.overview', render: overviewSection },

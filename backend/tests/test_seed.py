@@ -34,10 +34,10 @@ def test_seeded_accounts_work_and_pending_ones_do_not(client, session):
 def test_seeded_history_is_visible_only_where_allowed(client, session):
     seed(session, PW)
     assert len(client.get("/api/patient/results", headers=login(client, "patient1", PW)).json()) == 4
-    assert len(client.get("/api/patient/results", headers=login(client, "patient3", PW)).json()) == 1   # newest HCV not released yet
+    assert len(client.get("/api/patient/results", headers=login(client, "patient3", PW)).json()) == 2   # everything transmitted is visible
     assert len(client.get("/api/patient/results", headers=login(client, "patient4", PW)).json()) == 0
     docs = client.get("/api/doctor/results", headers=login(client, "dr_benali", PW)).json()
-    assert len(docs) == 9 and sum(1 for d in docs if d["released_at"] is None) == 1 and {d["patient_code"] for d in docs}.isdisjoint({"P-0000"})
+    assert len(docs) == 9 and all(d["released_at"] for d in docs) and {d["patient_code"] for d in docs}.isdisjoint({"P-0000"})
     kanban = client.get("/api/lab/requests", headers=login(client, "lab_nord", PW)).json()
     assert "patient_id" not in str(kanban) and "Démo" not in str(kanban).replace("Laboratoire Démo", "")
 
@@ -65,3 +65,30 @@ def test_seed_creates_public_questions(client, session):
     assert all(q["answered_by_name"] for q in public)
     pending = client.get("/api/doctor-space/questions?status=pending", headers=login(client, "dr_benali", PW)).json()
     assert len(pending) == 2
+
+
+def test_seed_contains_an_open_conversation(client, session):
+    seed(session, PW)
+    doc = client.get("/api/doctor/requests", headers=login(client, "dr_benali", PW)).json()
+    waiting = [r for r in doc if r["awaiting"] == "doctor"]
+    assert len(waiting) == 1 and waiting[0]["unread_messages"] == 1
+    thread = client.get(f"/api/requests/{waiting[0]['id']}/thread", headers=login(client, "lab_nord", PW)).json()
+    assert thread["messages"][0]["issue_type"] == "info_missing" and thread["awaiting"] == "doctor"
+
+
+def test_seed_has_separate_doctor_and_laboratory_appointments(client, session):
+    seed(session, PW)
+    mine = client.get("/api/patient/appointments", headers=login(client, "patient1", PW)).json()
+    assert {a["kind"] for a in mine} == {"consultation", "lab_visit"}
+    consult = next(a for a in mine if a["kind"] == "consultation")
+    visit = next(a for a in mine if a["kind"] == "lab_visit")
+    assert consult["status"] == "finalized" and consult["doctor_name"] and consult["lab_name"] is None
+    assert visit["status"] == "pending" and visit["lab_name"] and visit["doctor_name"] is None and visit["request_test_type"] == "full_panel"
+    p2 = {a["kind"]: a for a in client.get("/api/patient/appointments", headers=login(client, "patient2", PW)).json()}
+    assert p2["consultation"]["status"] == "confirmed_by_doctor" and p2["consultation"]["patient_confirmed"] is False
+    assert p2["lab_visit"]["status"] == "confirmed_by_lab" and p2["lab_visit"]["patient_confirmed"] is False
+    doc = client.get("/api/doctor/appointments", headers=login(client, "dr_benali", PW)).json()
+    assert all("lab_name" not in a for a in doc) and len(doc) == 4
+    lab = client.get("/api/lab/appointments", headers=login(client, "lab_nord", PW)).json()
+    assert len(lab) == 3 and "Démo" not in str([a.get("patient_name") for a in lab])
+    assert len(client.get("/api/patient/lab-requests", headers=login(client, "patient1", PW)).json()) == 6

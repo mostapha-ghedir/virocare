@@ -1,6 +1,7 @@
 import { api } from './api.js';
 import { badge, confirmDialog, dataTable, h, icon, initDashboard, mount, openDialog, renderAsync, statCard, statusBadge, toast } from './app.js';
 import { renderResultCharts } from './charts.js';
+import { openThread, threadButton } from './thread.js';
 import { field, formDialog, runAction, text } from './ui_forms.js';
 import { formatDate, formatDateTime, getLanguage, t } from './i18n.js';
 import { act, appointmentFlow, appointmentsTable, btn, ltr, person, resultInline, resultList, settingsSection, testLabel, workflowSteps } from './sections.js';
@@ -112,12 +113,13 @@ const requestsTable = (rows, reload) => dataTable({
     { labelKey: 'requests.test', render: (r) => testLabel(r.test_type) },
     { labelKey: 'common.status', render: (r) => statusBadge('request', r.status) },
     { labelKey: 'common.date', render: (r) => formatDate(r.requested_at) },
-    { labelKey: 'common.actions', render: (r) => (['requested', 'approved_by_lab'].includes(r.status)
-      ? btn('requests.cancel', async (e) => {
-        const button = e.currentTarget;
-        if (await confirmDialog({ messageKey: 'requests.cancel_confirm', confirmKey: 'requests.cancel', danger: true })
-          && await runAction(button, () => api.put(`/api/doctor/requests/${r.id}/cancel`), 'requests.cancelled_ok')) reload();
-      }, { kind: 'ghost', iconName: 'x' }) : null) },
+    { labelKey: 'common.actions', render: (r) => h('div', { class: 'actions' }, threadButton(r, 'doctor', reload),
+      ['requested', 'approved_by_lab'].includes(r.status)
+        ? btn('requests.cancel', async (e) => {
+          const button = e.currentTarget;
+          if (await confirmDialog({ messageKey: 'requests.cancel_confirm', confirmKey: 'requests.cancel', danger: true })
+            && await runAction(button, () => api.put(`/api/doctor/requests/${r.id}/cancel`), 'requests.cancelled_ok')) reload();
+        }, { kind: 'ghost', iconName: 'x' }) : null) },
   ], rows });
 async function requestsSection(container) {
   const holder = h('div');
@@ -127,27 +129,20 @@ async function requestsSection(container) {
 }
 
 // ================================================================ results (lab -> doctor -> patient)
-function releaseButton(result, reload) {
-  return btn('results.release', async (e) => {
-    const button = e.currentTarget;
-    if (await confirmDialog({ messageKey: 'results.release_confirm', confirmKey: 'results.release' })
-      && await runAction(button, () => api.put(`/api/doctor/results/${result.id}/release`), 'results.released_ok')) await reload();
-  }, { kind: 'teal', iconName: 'send' });
-}
 const resultDialog = (r) => openDialog({ titleKey: 'results.details', wide: false, body: h('div', {}, h('p', { class: 'muted' }, `${r.test_type ? testLabel(r.test_type) : ''} · ${r.lab_name} · `, h('bdi', {}, formatDateTime(r.transmitted_at))), resultList(r)) });
-const resultsTable = (rows, reload) => dataTable({
+const resultsTable = (rows) => dataTable({
   columns: [
     { labelKey: 'nav.patients', render: (r) => ltr(r.patient_code) },
     { labelKey: 'requests.test', render: (r) => testLabel(r.test_type) },
     { labelKey: 'roles.lab', key: 'lab_name' },
     { labelKey: 'results.received', render: (r) => formatDate(r.transmitted_at) },
     { labelKey: 'results.values', render: (r) => resultInline(r) },
-    { labelKey: 'common.status', render: (r) => (r.released_at ? badge('results.released', 'success', true) : badge('results.not_released', 'warning', true)) },
-    { labelKey: 'common.actions', render: (r) => h('div', { class: 'actions' }, btn('common.view', () => resultDialog(r), { iconName: 'eye' }), r.released_at ? null : releaseButton(r, reload)) },
+    { labelKey: 'common.status', render: () => badge('results.visible_to_patient', 'success', true) },
+    { labelKey: 'common.actions', render: (r) => btn('common.view', () => resultDialog(r), { iconName: 'eye' }) },
   ], rows });
 async function resultsSection(container) {
   const holder = h('div');
-  const load = () => renderAsync(holder, () => api.get('/api/doctor/results'), (rows) => resultsTable([...rows].reverse(), load), { emptyKey: 'results.empty_doctor' });
+  const load = () => renderAsync(holder, () => api.get('/api/doctor/results'), (rows) => resultsTable([...rows].reverse()), { emptyKey: 'results.empty_doctor' });
   mount(container, h('div', { class: 'stack' }, h('p', { class: 'muted', i18n: 'results.doctor_intro' }),
     workflowSteps([{ titleKey: 'results.flow_1', textKey: 'results.flow_1_text', state: 'done' }, { titleKey: 'results.flow_2', textKey: 'results.flow_2_text', state: 'current' }, { titleKey: 'results.flow_3', textKey: 'results.flow_3_text' }]),
     holder));
@@ -243,23 +238,27 @@ async function overviewSection(container) {
       api.get('/api/doctor/results'), api.get('/api/doctor/appointments'), api.get('/api/doctor-space/questions', { status: 'pending' })]);
     return { patients, requests, results, appointments, questions };
   }, ({ patients, requests, results, appointments, questions }) => {
-    const toRelease = results.filter((r) => !r.released_at);
+    const recent = results.filter((r) => Date.now() - new Date(r.transmitted_at) < 14 * 86400000);
     const open = requests.filter((r) => !['transmitted', 'cancelled'].includes(r.status));
     const reload = () => overviewSection(container);
     return h('div', { class: 'stack' },
       h('div', { class: 'grid cols-4' },
         statCard({ iconName: 'users', value: patients.length, labelKey: 'nav.patients' }),
         statCard({ iconName: 'flask-conical', value: open.length, labelKey: 'overview.open_requests', tone: 'teal' }),
-        statCard({ iconName: 'send', value: toRelease.length, labelKey: 'overview.to_release', tone: 'amber' }),
-        statCard({ iconName: 'message-circle-question', value: questions.length, labelKey: 'overview.pending_questions' })),
-      h('div', { class: 'card' }, h('div', { class: 'card-header' }, h('h2', { i18n: 'overview.to_release_title' })),
-        toRelease.length ? resultsTable(toRelease, reload) : h('p', { class: 'muted', i18n: 'results.nothing_to_release' })),
+        statCard({ iconName: 'file-check', value: recent.length, labelKey: 'overview.new_results', tone: 'amber' }),
+        statCard({ iconName: 'message-circle-question', value: questions.length, labelKey: 'overview.pending_questions' }),
+        statCard({ iconName: 'messages-square', value: requests.filter((r) => r.awaiting === 'doctor' || r.unread_messages > 0).length, labelKey: 'overview.conversations', tone: 'amber' })),
+      h('div', { class: 'card' }, h('div', { class: 'card-header' }, h('h2', { i18n: 'overview.latest_results' })),
+        results.length ? resultsTable([...results].reverse().slice(0, 5)) : h('p', { class: 'muted', i18n: 'results.empty_doctor' })),
       h('div', { class: 'card' }, h('div', { class: 'card-header' }, h('h2', { i18n: 'overview.recent_requests' })),
         requests.length ? requestsTable(requests.slice(0, 5), reload) : h('p', { class: 'muted', i18n: 'requests.empty' })),
       h('div', { class: 'card' }, h('div', { class: 'card-header' }, h('h2', { i18n: 'nav.appointments' })),
         appointments.length ? appointmentsTable(appointments.slice(0, 5), 'doctor', reload) : h('p', { class: 'muted', i18n: 'appointments.empty' })));
   }, { isEmpty: () => false });
 }
+
+// A notification about a conversation opens it directly (see the bell in app.js)
+document.addEventListener('virocare:open-thread', (e) => openThread(e.detail.requestId, 'doctor', () => document.querySelector('.nav a[aria-current="page"]')?.click()));
 
 await initDashboard({ role: 'doctor', sections: [
   { id: 'space', icon: 'newspaper', labelKey: 'nav.doctor_space', render: spaceSection },

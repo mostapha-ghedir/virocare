@@ -188,3 +188,58 @@ D. Visitors can ask public questions (no account). A question stays private unti
 - Medical-record screen is per patient; there is no global full-text search.
 - The Kanban has no drag-and-drop (explicit buttons only; the backend validates every transition anyway).
 - Not tested on Windows/Edge/Safari/Firefox (Chromium only).
+
+## Communication system - increment 1 DONE: doctor <-> laboratory conversation per request
+- Backend: request_messages + request_read_states tables, lab_requests.awaiting (migration 0004, verified up/down/up incl. the
+  CHECK constraint). Endpoints /api/requests/{id}/thread (GET with after_id polling, POST messages, PUT read, PUT resolve).
+  Only the prescribing doctor and the staff of the target laboratory (main + technicians) can read/write; others get 404/403.
+  Messages are immutable, <= 4000 chars, plain text, 30/min rate limit, audit logs metadata only (never the text).
+- Lab issue reports (sample_unsuitable, recollection_needed, info_missing, delay, other) set 'awaiting = doctor'; the doctor's
+  answer passes the turn back; either side can mark resolved. 'recollection_needed' sends the request back to 'scheduled'
+  (only between sample collection and validation); a laboratory can re-schedule an already scheduled request.
+- PSEUDONYMIZATION GUARD (utils/identity_guard.py): doctor texts (messages AND the clinical notes of a request) are refused
+  with 400 identifying_information if they contain the patient's full name, a name part (>= 4 letters), phone digits or e-mail.
+  Limits: it cannot catch misspellings, nicknames or identifiers inside attachments.
+- Timeline: status changes, creation and corrections are recorded as system events in the same conversation.
+- Unread = messages written by the OTHER side; read marker never goes backwards. Notifications notif_thread_* go to the OTHER
+  side's main account (technicians see unread counters on the Kanban, not bell notifications).
+- UI (adopted redesign): thread dialog (bubbles, issue badges, timeline events, polling every 10 s, Ctrl+Enter), 'Conversation'
+  button with unread counter and 'your turn' dot on requests (doctor table, lab Kanban), 'Conversations to follow' stat, bell
+  notification -> 'Open the conversation'.
+- Seed: one open conversation (lab asks the doctor for missing clinical information).
+- Bugs/weaknesses found by the new tests and FIXED: unread counted colleagues' own side; recollection needed a re-scheduling
+  transition; two weak assertions in my own tests (an 'or True', a '200 or 409'); a secret collision caused by my shell env.
+- TESTS: 247 passed (python -m pytest backend/tests, ~3.5 min). 7/7 mutations on the new controls are killed.
+
+## Roadmap agreed with the owner (decision B reversed: attachments ARE wanted)
+2. Clinical case per patient/episode: reason, history, findings, DIAGNOSIS WRITTEN BY THE DOCTOR (never generated), plan and
+   recommendations written by the doctor, plain-language summary published to the patient, existing charts embedded.
+3. Attachments (PDF + JPEG/PNG/WebP exports of radiographs/ultrasound; DICOM NOT in v1): magic-byte validation, size limit,
+   image re-encoding (strips EXIF), random names outside the web root, authenticated download with nosniff + sandbox CSP,
+   per-file access control, audit, explicit 'no identifying information' confirmation before a file is visible to a laboratory.
+   No antivirus scanning available (documented limit).
+4. Doctor <-> patient care thread, result notes + read receipts, follow-up plans and reminders, notification center.
+
+## Owner decisions of 2026-12-15 (REPLACE earlier rules A and the 3-party appointment rule)
+E. RESULTS REACH THE DOCTOR AND THE PATIENT AT THE SAME MOMENT. The laboratory's single 'transmit' action makes the result
+   visible to the prescribing doctor AND the patient (the patient has a right to their own results). The doctor-release step
+   (PUT /api/doctor/results/{id}/release, 'Send to patient' button, 'results to release' card) was REMOVED.
+   Pseudonymization is unchanged: the laboratory never learns who the patient is; the platform resolves request -> patient
+   internally. A correction still withdraws the result from BOTH until it is validated and transmitted again.
+   Migration 0005 (data only) makes already-transmitted results visible to their patients.
+   Clinical caution recorded for the thesis: clinical practice often prefers announcing HIV/HBV/HCV results during a
+   consultation. An optional per-request 'hold for the doctor' flag was NOT implemented (owner decision: patient right of access).
+F. APPOINTMENTS ARE SEPARATE: a patient books a CONSULTATION with a doctor and, separately, a LABORATORY VISIT (optionally
+   linked to one of their own lab requests, only before the sample is collected). Each is between the patient and ONE
+   provider and is final when the patient AND the provider confirmed the SAME date; the patient's request is the first
+   proposal; any party may propose another date (it resets everybody else's confirmation). Doctors only see consultations,
+   laboratories only lab visits (by pseudonymous code). Confirming a consultation still assigns the patient to the doctor.
+   Statuses unchanged: pending (waiting for the provider), confirmed_by_doctor / confirmed_by_lab (provider agreed, waiting
+   for the patient), finalized, cancelled. New: GET /api/patient/lab-requests (the tests ordered for me, no clinical notes).
+   Migration 0006 converts legacy rows to consultations without claiming the patient agreed to a provider-proposed date
+   (tested on 5 legacy shapes; downgrade is lossy: lab visits are deleted).
+- UI: patient 'My appointments' has two cards (consultations / laboratory visits) with separate booking buttons, overview
+  card 'Tests ordered by your doctor' with 'Book the visit', confirmation pills Patient + Doctor/Laboratory, updated status guide.
+- TESTS: 257 passed (python -m pytest backend/tests, ~3.5 min). Appointment rules mutation-checked: 11 mutants killed (4 initially
+  survived because legacy rows with both ids were untested; a test now covers them).
+- Browser tests now select data by content, never by position (order-independence fix).

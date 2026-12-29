@@ -29,12 +29,15 @@ class LabRequest(Base):
     __tablename__ = "lab_requests"
     __table_args__ = (
         CheckConstraint(f"status IN ({values(LabRequestStatus)})", name="ck_lab_request_status"),
+        CheckConstraint("awaiting IS NULL OR awaiting IN ('doctor', 'lab')", name="ck_lab_request_awaiting"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     doctor_id: Mapped[int] = mapped_column(ForeignKey("doctor_profiles.id", ondelete="RESTRICT"), index=True)
     patient_id: Mapped[int] = mapped_column(ForeignKey("patient_profiles.id", ondelete="RESTRICT"), index=True)
     lab_id: Mapped[int] = mapped_column(ForeignKey("lab_profiles.id", ondelete="RESTRICT"), index=True)
+    # "ball in whose court" for the doctor <-> laboratory conversation: None | 'doctor' | 'lab'
+    awaiting: Mapped[str | None] = mapped_column(String(10), nullable=True)
     test_type: Mapped[str] = mapped_column(String(50))
     status: Mapped[str] = mapped_column(String(20), default=LabRequestStatus.requested.value, index=True)
     clinical_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
@@ -64,8 +67,8 @@ class LabResult(Base):
     validated_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="RESTRICT"), nullable=True)
     validated_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
     transmitted_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
-    # transmitted_at = sent by the laboratory to the PRESCRIBING DOCTOR. released_at = the doctor then
-    # released it to the patient. Patients only ever see results with released_at set.
+    # transmitted_at = sent by the laboratory to the prescribing doctor AND the patient. released_at/released_by record the same
+    # moment (kept as the 'visible to the patient since' marker: a correction clears both so a wrong value disappears).
     released_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
     released_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="RESTRICT"), nullable=True)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utcnow)

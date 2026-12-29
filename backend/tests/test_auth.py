@@ -151,7 +151,7 @@ def test_expired_token(client, session):
 def test_token_signed_with_wrong_secret_or_alg_none(client, session):
     u = create_user(session, "pat")
     exp = utcnow() + timedelta(minutes=5)
-    forged = pyjwt.encode({"sub": str(u.id), "exp": exp}, "x" * 40, algorithm="HS256")
+    forged = pyjwt.encode({"sub": str(u.id), "exp": exp}, "not-the-server-secret-" + "z" * 24, algorithm="HS256")   # never equal to the real one
     none_tok = pyjwt.encode({"sub": str(u.id), "exp": exp}, None, algorithm="none")
     for t in (forged, none_tok):
         assert client.get("/api/auth/me", headers={"Authorization": f"Bearer {t}"}).status_code == 401

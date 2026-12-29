@@ -51,7 +51,9 @@ export function workflowSteps(steps) {
 export function confirmationPills(a) {
   const pill = (roleKey, done) => h('span', { class: `confirmation ${done ? 'is-done' : ''}` }, icon(done ? 'check' : 'clock'),
     h('span', { i18n: roleKey }), h('span', { class: 'sr-only' }, ': '), h('span', { class: 'sr-only', i18n: done ? 'appointments.confirmed' : 'appointments.awaiting' }));
-  return h('div', { class: 'confirmations' }, pill('roles.doctor', a.doctor_confirmed), pill('roles.lab', a.lab_confirmed));
+  // an appointment is between the patient and ONE provider: a doctor (consultation) or a laboratory (lab visit)
+  const provider = a.kind === 'lab_visit' ? ['roles.lab', a.lab_confirmed] : ['roles.doctor', a.doctor_confirmed];
+  return h('div', { class: 'confirmations' }, pill('roles.patient', a.patient_confirmed), pill(...provider));
 }
 export const resultInline = (result) => resultEntries(result).map((e) => `${t(e.labelKey)}: ${e.valueKey ? t(e.valueKey) : e.value}`).join(' · ') || '—';
 
@@ -65,11 +67,11 @@ export function proposeDialog(appointment, reload) {
 }
 
 export function appointmentActions(a, party, reload) {
-  const mine = party === 'doctor' ? a.doctor_confirmed : party === 'lab' ? a.lab_confirmed : true;
+  const mine = { patient: a.patient_confirmed, doctor: a.doctor_confirmed, lab: a.lab_confirmed }[party];
   const open = a.status !== 'cancelled' && a.status !== 'finalized';
   const buttons = [];
-  if (party !== 'patient' && open) buttons.push(btn('appointments.propose', () => proposeDialog(a, reload), { iconName: 'calendar-plus' }));
-  if (party !== 'patient' && open && a.proposed_date && !mine) {
+  if (open) buttons.push(btn('appointments.propose', () => proposeDialog(a, reload), { iconName: 'calendar-plus' }));       // every party may suggest another date
+  if (open && a.proposed_date && !mine) {
     buttons.push(btn('appointments.confirm', act(() => api.put(`/api/appointments/${a.id}/confirm`, { proposed_date: a.proposed_date }), 'appointments.confirmed_ok', reload), { kind: 'teal', iconName: 'check' }));
   }
   if (a.status !== 'cancelled') {
@@ -84,15 +86,15 @@ export function appointmentActions(a, party, reload) {
 }
 
 export function appointmentsTable(rows, party, reload) {
+  const kindLine = (a) => [t(`appointments.kind.${a.kind}`), a.request_test_type ? testLabel(a.request_test_type) : null].filter(Boolean).join(' · ');
   const counterpart = {
-    patient: (a) => a.doctor_name,
+    patient: (a) => h('div', { class: 'person' }, a.kind === 'lab_visit' ? a.lab_name : a.doctor_name, h('small', {}, kindLine(a))),
     doctor: (a) => person(a.patient_name, a.patient_code),
-    lab: (a) => person(a.patient_code),
+    lab: (a) => h('div', { class: 'person' }, h('span', { class: 'ltr' }, a.patient_code), h('small', {}, kindLine(a))),
   }[party];
   return dataTable({
     columns: [
-      { labelKey: party === 'patient' ? 'roles.doctor' : 'nav.patients', render: counterpart },
-      ...(party !== 'lab' ? [{ labelKey: 'roles.lab', key: 'lab_name' }] : []),
+      { labelKey: party === 'patient' ? 'appointments.with' : 'nav.patients', render: counterpart },
       { labelKey: 'appointments.requested_date', render: (a) => formatDateTime(a.requested_date) },
       { labelKey: 'appointments.proposed_date', render: (a) => (a.proposed_date ? formatDateTime(a.proposed_date) : '—') },
       { labelKey: 'appointments.confirmations', render: (a) => confirmationPills(a) },

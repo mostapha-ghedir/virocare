@@ -175,7 +175,11 @@
     "notif_appointment_proposed": "A date was proposed for appointment #{appointment_id}.",
     "notif_appointment_confirmed": "Appointment #{appointment_id} was confirmed by one party.",
     "notif_appointment_finalized": "Appointment #{appointment_id} is finalized.",
-    "notif_result_released": "Your doctor released a new result (#{result_id})."
+    "notif_thread_message": "New message on laboratory request #{request_id}.",
+    "notif_thread_issue": "An issue was reported on laboratory request #{request_id}.",
+    "notif_thread_resolved": "The discussion on request #{request_id} was marked as resolved.",
+    "open_thread": "Open the conversation",
+    "notif_result_ready": "A new result is available (#{result_id})."
   },
   "validation": {
     "required": "This field is required.",
@@ -213,7 +217,10 @@
     "datetime_parsing": "Enter a valid date and time.",
     "datetime_from_date_parsing": "Enter a valid date and time.",
     "string_pattern_mismatch": "Invalid format.",
-    "json_invalid": "Invalid data."
+    "json_invalid": "Invalid data.",
+    "issue_type_required": "Choose the type of issue.",
+    "issue_type_not_allowed": "A plain message has no issue type.",
+    "appointment_provider_mismatch": "Choose a doctor for a consultation, or a laboratory for a laboratory visit."
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
@@ -270,7 +277,13 @@
     "password_unchanged": "The new password must differ from the current one.",
     "question_not_found": "Question not found.",
     "question_already_handled": "This question was already handled by another doctor.",
-    "invalid_current_password": "The current password is incorrect."
+    "invalid_current_password": "The current password is incorrect.",
+    "identifying_information": "This text contains information that identifies the patient. The laboratory must only see the patient code.",
+    "thread_closed": "This request is cancelled: the conversation is closed.",
+    "thread_not_waiting": "Nothing is waiting for an answer.",
+    "recollection_not_possible": "A new sample can only be requested between sample collection and validation.",
+    "request_not_bookable": "A visit can only be booked before the sample is collected.",
+    "already_confirmed": "You already confirmed this date."
   },
   "landing": {
     "title": "VIROCARE — HIV, hepatitis B and C follow-up",
@@ -287,10 +300,10 @@
     "f_privacy_text": "Laboratories work with a code, never with your name or contact details.",
     "f_requests_title": "Laboratory requests",
     "f_requests_text": "From request to validated result, every step is controlled and recorded.",
-    "f_results_title": "Results released by your doctor",
-    "f_results_text": "Your doctor receives the laboratory result first, then decides when to share it with you.",
+    "f_results_title": "Your results, as soon as they are ready",
+    "f_results_text": "The laboratory sends each validated result to your doctor and to you at the same time. Your doctor can then explain it.",
     "f_appointments_title": "Appointments",
-    "f_appointments_text": "An appointment is final only when the doctor and the laboratory confirm the same date.",
+    "f_appointments_text": "Book a consultation with your doctor and, separately, a visit to a laboratory. A date is final when both sides confirm it.",
     "f_space_title": "Doctors' space",
     "f_space_text": "A professional space where doctors share news, studies and answer public questions.",
     "articles_title": "News and lessons",
@@ -381,23 +394,32 @@
     "cancel_confirm": "Cancel this appointment?",
     "cancelled_ok": "Appointment cancelled.",
     "empty": "No appointments yet.",
-    "doctor_intro": "An appointment is final only when you AND the laboratory confirm the same date. Changing the date cancels the other party's confirmation.",
+    "doctor_intro": "Patients ask you for a consultation. An appointment is final when you AND the patient confirm the same date; if you propose another date, the patient has to confirm it.",
     "confirmed": "Confirmed",
     "awaiting": "Awaiting",
     "help": {
-      "pending": "Waiting for a date to be proposed or confirmed.",
-      "confirmed_by_lab": "The laboratory confirmed this date. Waiting for the doctor.",
-      "confirmed_by_doctor": "The doctor confirmed this date. Waiting for the laboratory.",
-      "finalized": "Final: the doctor and the laboratory confirmed the same date.",
+      "pending": "The patient asked for this date. Waiting for the doctor or the laboratory to confirm it or propose another one.",
+      "confirmed_by_lab": "The laboratory proposed or confirmed this date. Waiting for the patient's answer.",
+      "confirmed_by_doctor": "The doctor proposed or confirmed this date. Waiting for the patient's answer.",
+      "finalized": "Final: the patient and the doctor (or the laboratory) confirmed the same date.",
       "cancelled": "This appointment was cancelled."
     },
     "status_guide": "What each status means",
-    "flow_1": "A date is proposed",
-    "flow_1_text": "The doctor or the laboratory proposes a date.",
-    "flow_2": "Both parties confirm",
-    "flow_2_text": "The doctor and the laboratory must each confirm the same date.",
-    "flow_3": "The appointment is final",
-    "flow_3_text": "Changing the date cancels the other party's confirmation."
+    "flow_1": "The patient asks for a date",
+    "flow_1_text": "The patient asks for a consultation with a doctor or a visit to a laboratory, with the date they prefer.",
+    "flow_2": "The doctor or the laboratory answers",
+    "flow_2_text": "They confirm that date, or propose another one that the patient must confirm.",
+    "flow_3": "Both agree: the appointment is final",
+    "flow_3_text": "It is final when the patient and the provider confirmed the same date. Changing the date cancels the other side's confirmation.",
+    "type": "Type of appointment",
+    "kind": {
+      "consultation": "Doctor consultation",
+      "lab_visit": "Laboratory visit"
+    },
+    "with": "With",
+    "linked_request": "Test this visit is for (optional)",
+    "linked_request_hint": "Choose one of the tests your doctor ordered at this laboratory.",
+    "no_request": "No specific test"
   },
   "settings": {
     "account": "My account",
@@ -411,10 +433,11 @@
   },
   "overview": {
     "open_requests": "Open laboratory requests",
-    "to_release": "Results to release",
-    "to_release_title": "Results waiting for you to release them to the patient",
     "pending_questions": "Public questions waiting",
-    "recent_requests": "Recent laboratory requests"
+    "recent_requests": "Recent laboratory requests",
+    "conversations": "Conversations to follow",
+    "new_results": "Results received (14 days)",
+    "latest_results": "Latest results received"
   },
   "space": {
     "intro": "Professional space reserved for approved doctors: share news, studies and guidelines with your colleagues.",
@@ -487,23 +510,18 @@
   },
   "results": {
     "details": "Result details",
-    "doctor_intro": "Results transmitted by laboratories. The patient sees a result only after you release it.",
-    "empty_doctor": "No result has been transmitted to you yet.",
+    "doctor_intro": "Results transmitted by laboratories for your requests. The patient receives them at the same moment.",
+    "empty_doctor": "No result has been transmitted for your requests yet.",
     "no_data": "No transmitted result yet.",
-    "nothing_to_release": "Nothing waiting.",
     "received": "Received",
     "values": "Values",
-    "release": "Send to the patient",
-    "release_confirm": "Send this result to your patient? They will be able to see it immediately.",
-    "released_ok": "Result sent to the patient.",
-    "released": "Sent to patient",
-    "not_released": "Not sent to patient",
     "flow_1": "Laboratory transmits",
     "flow_1_text": "A validated result reaches the prescribing doctor.",
     "flow_2": "The doctor releases",
     "flow_2_text": "Only the doctor decides when the patient can see it.",
     "flow_3": "Patient can read it",
-    "flow_3_text": "Visible in the patient space once released."
+    "flow_3_text": "Visible in the patient space once released.",
+    "visible_to_patient": "Visible to the patient"
   },
   "lab": {
     "main_note": "You are signed in with the main laboratory account: you can validate, transmit, correct and cancel.",
@@ -523,12 +541,12 @@
     "validate": "Validate",
     "validate_confirm": "Validate these results? After validation they can only be changed through a documented correction.",
     "validated_ok": "Results validated.",
-    "transmit": "Send to the doctor",
-    "transmit_confirm": "Send the validated results to the prescribing doctor? The doctor decides when to share them with the patient.",
-    "transmitted_ok": "Results sent to the doctor.",
+    "transmit": "Send to doctor and patient",
+    "transmit_confirm": "Send the validated results to the prescribing doctor AND to the patient? Both will see them immediately. You only know the patient by a code.",
+    "transmitted_ok": "Results sent to the doctor and the patient.",
     "correct": "Correct",
     "correction_reason": "Reason for the correction",
-    "correction_notice": "The previous values are kept in an audit revision. The request goes back to 'in progress' and must be validated and transmitted again; the patient will not see the result until the doctor releases it again.",
+    "correction_notice": "The previous values are kept in an audit revision. The request goes back to 'in progress' and must be validated and transmitted again; until then neither the doctor nor the patient sees the result.",
     "corrected_ok": "Correction recorded.",
     "status_updated": "Request updated.",
     "details": "Request details",
@@ -539,20 +557,20 @@
     "state": {
       "draft": "Draft",
       "validated": "Validated",
-      "transmitted": "Sent to doctor"
+      "transmitted": "Sent to doctor and patient"
     },
     "entry_intro": "Requests being analysed. Enter or edit the results here; they are not visible to anyone outside the laboratory until validated and transmitted.",
     "entry_empty": "No request is being analysed.",
     "validation_intro": "Results waiting for validation. Only the main laboratory account can validate.",
     "validation_empty": "No result is waiting for validation.",
-    "transmission_intro": "Validated results are sent to the prescribing doctor. A correction is possible afterwards and leaves an audit trail.",
+    "transmission_intro": "Validated results are sent to the prescribing doctor and to the patient at the same moment. A correction is possible afterwards: it withdraws the result from both until it is validated and sent again, and it leaves an audit trail.",
     "transmission_empty": "No validated result yet.",
     "ov_new": "New requests",
     "ov_analysis": "Under analysis",
-    "ov_transmit": "To send to doctors",
+    "ov_transmit": "To send (doctor and patient)",
     "ov_appointments": "Open appointments",
     "ov_todo": "Work in progress",
-    "appointments_intro": "You only see the pseudonymous patient code. A date is final when you and the doctor confirm the same date.",
+    "appointments_intro": "Patients book visits with your laboratory. You only see the pseudonymous patient code. A visit is final when you and the patient confirm the same date.",
     "tech_new": "New technician account",
     "tech_created": "Technician account created.",
     "tech_intro": "Technicians work inside your laboratory only. They cannot validate, transmit, correct, cancel or create accounts.",
@@ -568,18 +586,19 @@
     "perm_validate": "Validate results",
     "perm_transmit": "Send results to the doctor",
     "perm_correct": "Correct validated results",
-    "perm_manage": "Manage technician accounts"
+    "perm_manage": "Manage technician accounts",
+    "reschedule": "Change the date"
   },
   "patient": {
     "new_appointment": "Request an appointment",
     "send_request": "Send the request",
-    "appointment_requested": "Appointment requested. Your doctor and the laboratory will propose a date.",
-    "appointment_help": "Choose your doctor, a laboratory and the date you would like. The doctor and the laboratory then agree on a final date.",
+    "appointment_requested": "Appointment requested. The doctor or the laboratory will confirm the date or propose another one.",
+    "appointment_help": "Book a consultation with your doctor, or a visit to a laboratory (for example for the tests your doctor ordered). These are two separate appointments: you usually see the doctor first, then the laboratory.",
     "notes_hint": "Do not write medical details here.",
-    "appointments_intro": "Follow the status of your appointments. A date becomes final when both your doctor and the laboratory confirm it.",
+    "appointments_intro": "Consultations with doctors and laboratory visits are booked separately. A date is final when you and the doctor (or the laboratory) confirm the same date.",
     "no_appointments": "You have no appointment yet.",
-    "results_intro": "Results your doctor has shared with you.",
-    "no_results": "No result has been shared with you yet. Your doctor sends you each result after receiving it from the laboratory.",
+    "results_intro": "Results sent to you by the laboratories.",
+    "no_results": "No result yet. When a laboratory validates and sends a result, you receive it here at the same time as your doctor.",
     "not_a_diagnosis": "These values are not a diagnosis. Only your doctor can interpret them.",
     "history_intro": "How your results evolve over time, one chart per measurement.",
     "ov_next": "Next appointment",
@@ -588,9 +607,21 @@
     "ov_latest": "Latest results",
     "privacy_note": "Laboratories only see a pseudonymous code instead of your name, and every access to your data is logged.",
     "welcome_title": "Welcome, {name}",
-    "welcome_text": "Here is a summary of your appointments and of the results your doctor has released.",
+    "welcome_text": "Here is a summary of your appointments and of the results the laboratories sent you.",
     "ov_next_none": "No confirmed appointment yet.",
-    "ov_resources_text": "Reliable information about HIV and hepatitis, chosen by the platform administration."
+    "ov_resources_text": "Reliable information about HIV and hepatitis, chosen by the platform administration.",
+    "section_consultations": "Consultations with doctors",
+    "section_lab_visits": "Laboratory visits",
+    "book_consultation": "Book a consultation",
+    "book_lab_visit": "Book a laboratory visit",
+    "consultations_intro": "See your doctor to talk about your health and to get your tests ordered.",
+    "lab_visits_intro": "Go to a laboratory for the tests your doctor ordered.",
+    "no_consultations": "No consultation booked yet.",
+    "no_lab_visits": "No laboratory visit booked yet.",
+    "tests_to_do": "Tests ordered by your doctor",
+    "no_tests": "No test is waiting for you.",
+    "book_visit_for": "Book the visit",
+    "visit_booked": "Visit booked"
   },
   "admin": {
     "st_patients": "Patients",
@@ -654,5 +685,39 @@
     "visible": "Visible",
     "moderated_ok": "Moderation applied.",
     "delete_confirm": "Delete permanently?"
+  },
+  "thread": {
+    "title": "Request conversation",
+    "open": "Conversation",
+    "write": "Write a message",
+    "placeholder": "Write your message… (Ctrl+Enter to send)",
+    "send": "Send",
+    "type": "Type of message",
+    "plain_message": "Message",
+    "resolve": "Mark as resolved",
+    "empty": "No message yet. Use this space to exchange about this request.",
+    "your_turn": "Waiting for you",
+    "their_turn": "Waiting for the other side",
+    "nothing_pending": "Nothing pending",
+    "unread": "{count} unread message(s)",
+    "doctor_notice": "The laboratory only sees the patient code. Never write the patient's name, phone number or e-mail: such messages are refused by the server.",
+    "lab_notice": "You only know the patient by a code. Use an issue type when something blocks the analysis: the doctor is notified and the request shows whose turn it is.",
+    "recollection_note": "The request goes back to 'Scheduled' so a new sample can be planned. This is possible only before the results are validated.",
+    "issue": {
+      "sample_unsuitable": "Unsuitable sample",
+      "recollection_needed": "New sample needed",
+      "info_missing": "Missing information",
+      "delay": "Delay",
+      "other": "Other issue"
+    },
+    "event": {
+      "generic": "Event recorded",
+      "request_created": "Request created ({test})",
+      "status_changed": "Status: {from} → {to}",
+      "rescheduled": "The date was changed",
+      "result_corrected": "Result corrected (revision {revision})",
+      "resolved_by_doctor": "The doctor marked the discussion as resolved",
+      "resolved_by_lab": "The laboratory marked the discussion as resolved"
+    }
   }
 }

@@ -8,7 +8,7 @@ from backend.dependencies import get_db, require_role
 from backend.models import DoctorProfile, User
 from backend.models.enums import Role
 from backend.schemas.appointment import AppointmentCreate, AppointmentPatientView
-from backend.schemas.laboratory import ResultContextOut
+from backend.schemas.laboratory import PatientLabRequestOut, ResultContextOut
 from backend.schemas.medical import DoctorProfileOut
 from backend.schemas.patient import PatientProfileOut
 from backend.security.permissions import get_patient_for_user
@@ -41,6 +41,12 @@ def request_appointment(data: AppointmentCreate, request: Request, user: Patient
     patient = get_patient_for_user(db, user)
     appt = appointment_service.create_appointment(db, patient, data, request)
     return appointment_service.view_for(db, "patient", appt)
+
+
+@router.get("/lab-requests", response_model=list[PatientLabRequestOut])
+def lab_requests(user: PatientUser, db: DB):
+    """The tests the patient's doctors ordered, so a laboratory visit can be booked for them."""
+    return laboratory_service.patient_requests(db, get_patient_for_user(db, user))
 
 
 @router.get("/results", response_model=list[ResultContextOut])

@@ -9,25 +9,27 @@ from backend.models import (DoctorPatient, DoctorProfile, LabProfile, LabRequest
                             PatientProfile, User)
 from backend.models.enums import DoctorPatientStatus, LabRequestStatus as S
 from backend.schemas.laboratory import (LabRequestCreate, LabRequestForLab, LabResultCorrect, LabResultCreate,
-                                        LabResultOut, ResultContextOut)
+                                        LabResultOut, PatientLabRequestOut, ResultContextOut)
 from backend.security.permissions import assert_doctor_assigned, assert_lab_owns_request
-from backend.services import audit_service
+from backend.services import audit_service, thread_events
 from backend.services.notification_service import notify
 from backend.utils.exceptions import BadRequest, Conflict, Forbidden, NotFound
 from backend.utils.helpers import to_utc, utcnow
+from backend.utils.identity_guard import assert_no_identifiers
 
 # Transitions a lab user may request explicitly via PUT /status.
 MANUAL_TRANSITIONS: dict[S, set[S]] = {
     S.requested: {S.approved_by_lab, S.cancelled},
     S.approved_by_lab: {S.scheduled, S.cancelled},
-    S.scheduled: {S.sample_collected, S.cancelled},
+    S.scheduled: {S.scheduled, S.sample_collected, S.cancelled},      # scheduled -> scheduled = new date (re-scheduling)
     S.sample_collected: {S.in_progress, S.cancelled},
     S.in_progress: {S.cancelled},
     S.validated: set(), S.transmitted: set(), S.cancelled: set(),
 }
 # Transitions only reachable through dedicated, audited operations (validate / transmit / correct).
 SYSTEM_TRANSITIONS: dict[S, set[S]] = {
-    S.in_progress: {S.validated},
+    S.sample_collected: {S.scheduled},       # only through a laboratory 'recollection_needed' issue report
+    S.in_progress: {S.validated, S.scheduled},
     S.validated: {S.transmitted, S.in_progress},
     S.transmitted: {S.in_progress},
 }
@@ -60,6 +62,7 @@ def _set_status(db: Session, lab_request: LabRequest, new: S, *, manual: bool, u
     lab_request.status = new.value
     audit_service.log_event(db, action, user_id=user.id, resource_type="lab_request", resource_id=lab_request.id,
                             request=request, details={"from": old, "to": new.value})
+    thread_events.add_system_event(db, lab_request, "status_changed", {"from": old, "to": new.value}, user.id)
 
 
 # ---------------- doctor side ----------------
@@ -68,10 +71,12 @@ def create_request(db: Session, doctor: DoctorProfile, data: LabRequestCreate, r
     lab = db.get(LabProfile, data.lab_id)
     if lab is None or not (lab.user.is_active and lab.user.is_approved):
         raise NotFound("lab_not_found", "Laboratory not found")
+    assert_no_identifiers(data.clinical_notes, db.get(PatientProfile, data.patient_id))      # the lab must stay blind to identity
     lr = LabRequest(doctor_id=doctor.id, patient_id=data.patient_id, lab_id=lab.id, test_type=data.test_type,
                     clinical_notes=data.clinical_notes, status=S.requested.value)
     db.add(lr)
     db.flush()
+    thread_events.add_system_event(db, lr, "request_created", {"test_type": data.test_type}, doctor.user_id)
     audit_service.log_event(db, "lab_request_created", user_id=doctor.user_id, resource_type="lab_request",
                             resource_id=lr.id, request=request, details={"test_type": data.test_type})
     notify(db, lab.user_id, "notif_new_lab_request", {"request_id": lr.id})
@@ -94,12 +99,14 @@ def list_doctor_requests(db: Session, doctor: DoctorProfile) -> list[LabRequest]
     return list(db.scalars(select(LabRequest).where(LabRequest.doctor_id == doctor.id).order_by(LabRequest.id.desc())))
 
 
-def doctor_request_view(db: Session, lr: LabRequest):
+def doctor_request_view(db: Session, lr: LabRequest, viewer_user_id: int | None = None):
     from backend.schemas.laboratory import LabRequestOut
     patient, lab = db.get(PatientProfile, lr.patient_id), db.get(LabProfile, lr.lab_id)
     out = LabRequestOut.model_validate(lr)
     out.patient_name, out.patient_code, out.lab_name = patient.full_name, patient.patient_code, lab.lab_name
     out.result_id = lr.result.id if lr.result else None
+    out.awaiting = lr.awaiting
+    out.unread_messages = thread_events.unread_count(db, viewer_user_id, lr.id, "doctor") if viewer_user_id else 0
     return out
 
 
@@ -111,14 +118,15 @@ def list_lab_requests(db: Session, lab: LabProfile, status: str | None = None) -
     return list(db.scalars(stmt.order_by(LabRequest.id.desc())))
 
 
-def lab_request_view(db: Session, lr: LabRequest) -> LabRequestForLab:
+def lab_request_view(db: Session, lr: LabRequest, viewer_user_id: int | None = None) -> LabRequestForLab:
     patient = db.get(PatientProfile, lr.patient_id)
     return LabRequestForLab(
         id=lr.id, patient_code=patient.patient_code, test_type=lr.test_type, status=lr.status,
         clinical_notes=lr.clinical_notes, requested_at=lr.requested_at, scheduled_at=lr.scheduled_at,
         updated_at=lr.updated_at,
         result=LabResultOut.model_validate(lr.result) if lr.result else None,
-        revision_count=len(lr.result.revisions) if lr.result else 0)
+        revision_count=len(lr.result.revisions) if lr.result else 0, awaiting=lr.awaiting,
+        unread_messages=thread_events.unread_count(db, viewer_user_id, lr.id, "lab") if viewer_user_id else 0)
 
 
 def get_lab_request(db: Session, lab: LabProfile, request_id: int) -> LabRequest:
@@ -207,36 +215,17 @@ def transmit_result(db: Session, user: User, lab: LabProfile, result_id: int, re
         raise Conflict("result_not_validated", "Only validated results can be transmitted")
     _set_status(db, lr, S.transmitted, manual=False, user=user, request=request)
     result.transmitted_at = utcnow()
+    # The result goes to the prescribing doctor AND to the patient at the same moment (the patient has a right to their own
+    # results). The laboratory never learns who the patient is: the platform resolves request -> patient internally.
+    result.released_at, result.released_by = result.transmitted_at, user.id
     audit_service.log_event(db, "lab_result_transmitted", user_id=user.id, resource_type="lab_result",
-                            resource_id=result.id, request=request)
+                            resource_id=result.id, request=request, details={"to": ["doctor", "patient"]})
     doctor = db.get(DoctorProfile, lr.doctor_id)
     patient = db.get(PatientProfile, lr.patient_id)
-    notify(db, doctor.user_id, "notif_result_available", {"result_id": result.id})   # the doctor only: the patient is informed after release
+    notify(db, doctor.user_id, "notif_result_available", {"result_id": result.id})
+    notify(db, patient.user_id, "notif_result_ready", {"result_id": result.id})
     db.commit()
     return result
-
-
-def release_result(db: Session, doctor: DoctorProfile, result_id: int, request: Request | None) -> LabResult:
-    """The prescribing doctor decides when (and whether) their patient gets a transmitted result."""
-    result = db.get(LabResult, result_id)
-    if result is None or result.lab_request.doctor_id != doctor.id:
-        raise NotFound("result_not_found", "Result not found")
-    lr = result.lab_request
-    assert_doctor_assigned(db, doctor, lr.patient_id)
-    if lr.status != S.transmitted.value or result.transmitted_at is None:
-        raise Conflict("result_not_transmitted", "The laboratory has not transmitted this result yet")
-    if result.released_at is not None:
-        raise Conflict("already_released", "Result already released to the patient")
-    result.released_at, result.released_by = utcnow(), doctor.user_id
-    audit_service.log_event(db, "lab_result_released", user_id=doctor.user_id, resource_type="lab_result",
-                            resource_id=result.id, request=request)
-    notify(db, db.get(PatientProfile, lr.patient_id).user_id, "notif_result_released", {"result_id": result.id})
-    db.commit()
-    return result
-
-
-def result_view(db: Session, result: LabResult) -> ResultContextOut:
-    return _context(db, result)
 
 
 def correct_result(db: Session, user: User, lab: LabProfile, result_id: int, data: LabResultCorrect,
@@ -258,8 +247,9 @@ def correct_result(db: Session, user: User, lab: LabProfile, result_id: int, dat
     for f in MEASURE_FIELDS:
         setattr(result, f, getattr(data, f))
     result.validated_by = result.validated_at = result.transmitted_at = None
-    result.released_at = result.released_by = None   # a corrected result must be re-validated, re-transmitted AND re-released
+    result.released_at = result.released_by = None   # withdrawn from the patient too until it is validated and transmitted again
     _set_status(db, lr, S.in_progress, manual=False, user=user, request=request)
+    thread_events.add_system_event(db, lr, "result_corrected", {"revision": number}, user.id)
     audit_service.log_event(db, "lab_result_corrected", user_id=user.id, resource_type="lab_result",
                             resource_id=result.id, request=request, details={"revision": number})
     db.commit()
@@ -303,3 +293,22 @@ def doctor_results(db: Session, doctor: DoctorProfile, patient_id: int | None = 
     if patient_id is not None:
         stmt = stmt.where(LabRequest.patient_id == patient_id)
     return [_context(db, r) for r in db.scalars(stmt.order_by(LabResult.transmitted_at))]
+
+
+def request_recollection(db: Session, user: User, lr: LabRequest, request: Request | None) -> None:
+    """The laboratory asks for a new sample: the request goes back to 'scheduled' (to be re-planned)."""
+    if lr.status not in (S.sample_collected.value, S.in_progress.value) or (lr.result and lr.result.validated_at):
+        raise Conflict("recollection_not_possible", "A new sample can only be requested before the results are validated")
+    _set_status(db, lr, S.scheduled, manual=False, user=user, request=request)
+    lr.scheduled_at = None
+
+
+def patient_requests(db: Session, patient: PatientProfile) -> list[PatientLabRequestOut]:
+    """The patient's own lab requests (no clinical notes), newest first."""
+    rows = db.scalars(select(LabRequest).where(LabRequest.patient_id == patient.id).order_by(LabRequest.id.desc()))
+    out = []
+    for lr in rows:
+        out.append(PatientLabRequestOut(id=lr.id, test_type=lr.test_type, status=lr.status, lab_id=lr.lab_id,
+                                        lab_name=db.get(LabProfile, lr.lab_id).lab_name, doctor_name=db.get(DoctorProfile, lr.doctor_id).full_name,
+                                        requested_at=lr.requested_at, scheduled_at=lr.scheduled_at))
+    return out

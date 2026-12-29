@@ -103,7 +103,7 @@ async function auditSection(container) {
     () => { more.hidden = !state.more; return auditTable(state.rows); }, { emptyKey: 'admin.no_logs' });
   more.addEventListener('click', async () => { const rows = await fetchPage(state.rows.length); state.rows.push(...rows); state.more = rows.length === PAGE; mount(holder, auditTable(state.rows)); more.hidden = !state.more; });
   const actions = ['', 'login_success', 'login_failed', 'login_denied', 'user_registered', 'account_approved', 'account_deactivated', 'account_activated', 'password_changed', 'medical_record_accessed',
-    'lab_request_created', 'lab_result_created', 'lab_result_validated', 'lab_result_transmitted', 'lab_result_released', 'lab_result_corrected', 'appointment_confirmed', 'subaccount_created',
+    'lab_request_created', 'lab_result_created', 'lab_result_validated', 'lab_result_transmitted', 'lab_result_corrected', 'appointment_confirmed', 'subaccount_created',
     'doctor_post_created', 'doctor_post_hidden', 'public_question_submitted', 'public_question_answered'];
   const filter = h('select', { id: 'audit-action' }, actions.map((a) => h('option', { value: a, ...(a ? {} : { i18n: 'admin.all_actions' }) }, a || null)));
   filter.addEventListener('change', () => { state.action = filter.value; load(); });

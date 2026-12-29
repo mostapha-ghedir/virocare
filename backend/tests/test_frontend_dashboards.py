@@ -189,31 +189,29 @@ def test_result_pipeline_lab_to_doctor_to_patient(page):
     expect(lab.locator(f'[data-column=validated] .kanban-card[data-request="{rid}"]')).to_have_count(1)
     lab.screenshot(path=str(SHOTS / "12_lab_kanban.png"), full_page=True)
 
-    # validated only: nobody outside the lab can see it yet
+    # validated only: nobody outside the lab can see it yet - neither the doctor nor the patient
     section(doctor, "doctor", "results")
     assert row(doctor, "P-415542").filter(has_text="120").count() == 0
-
-    button(lab, "Transmettre au médecin", mine).click()
-    confirm(lab)
-    expect(lab.locator(f'[data-column=transmitted] .kanban-card[data-request="{rid}"]')).to_have_count(1)
-
-    # the doctor now has it; the patient still does not
-    section(doctor, "doctor", "results")
-    mine_row = row(doctor, "P-415542").filter(has_text="Non communiqué").first
-    expect(mine_row).to_contain_text("ADN du VHB")
     section(patient, "patient", "results")
     assert patient.locator("table tbody tr").count() == before
 
-    button(doctor, "Communiquer au patient", mine_row).click()
-    confirm(doctor)
-    expect(doctor.locator(".toast")).to_contain_text("communiqué au patient")
+    button(lab, "Transmettre au médecin et au patient", mine).click()
+    expect(lab.locator("dialog[open]")).to_contain_text("ET au patient")
+    confirm(lab)
+    expect(lab.locator(f'[data-column=transmitted] .kanban-card[data-request="{rid}"]')).to_have_count(1)
 
+    # ONE action by the laboratory: the doctor and the patient both have the result, and nothing is left for the doctor to release
+    section(doctor, "doctor", "results")
+    mine_row = row(doctor, "P-415542").filter(has_text="ADN du VHB").filter(has_text="Visible par le patient").first
+    expect(mine_row).to_be_visible()
+    assert button(doctor, "Communiquer", mine_row).count() == 0
     section(patient, "patient", "results")
     assert patient.locator("table tbody tr").count() == before + 1
     expect(patient.locator("table tbody")).to_contain_text("120")
-    notes = patient.request.get  # noqa: F841
-    patient.locator(".bell button, button.bell").first.click()
+    patient.locator("button.bell").first.click()
     expect(patient.locator(".dropdown")).to_contain_text("nouveau résultat")
+    section(doctor, "doctor", "overview")
+    expect(doctor.locator(".stat", has_text="Résultats reçus")).to_be_visible()
     for p in (lab, patient):
         assert unexpected(p) == []
     assert unexpected(doctor) == []
@@ -251,40 +249,98 @@ def test_lab_manages_its_technicians(page):
 
 
 # ============================================================ appointments across the three roles
-def test_appointment_flow_patient_doctor_laboratory(page):
+def test_doctor_and_laboratory_appointments_are_booked_separately_through_the_ui(page):
     patient = page
     ui_login(patient, "patient1")
     section(patient, "patient", "appointments")
-    button(patient, "Demander un rendez-vous").first.click()
+    consultations = patient.locator(".card[data-kind=consultation]")
+    visits = patient.locator(".card[data-kind=lab_visit]")
+    expect(consultations.locator("tbody tr")).to_have_count(1)           # seeded: one finalized consultation
+    expect(visits.locator("tbody tr")).to_have_count(1)                  # seeded: one visit waiting for the laboratory
+
+    # 1) the patient sees the DOCTOR first: a consultation
+    button(patient, "Réserver une consultation", consultations).click()
+    expect(patient.locator("dialog [name=doctor_id]")).to_be_visible()
+    expect(patient.locator("dialog [name=lab_id]")).to_be_hidden()       # one provider at a time
     patient.select_option("dialog [name=doctor_id]", label="Dr Démo Benali — Maladies infectieuses")
-    patient.select_option("dialog [name=lab_id]", label="Laboratoire Démo Nord")
     patient.fill("dialog [name=requested_date]", "2031-03-01T10:00")
     submit(patient)
-    expect(row(patient, "En attente")).to_have_count(1)
+    expect(consultations.locator("tbody tr")).to_have_count(2)
 
+    # 2) ...then the LABORATORY: a separate appointment, linked to the test the doctor ordered
+    button(patient, "Réserver une visite au laboratoire", visits).click()
+    expect(patient.locator("dialog [name=doctor_id]")).to_be_hidden()
+    patient.select_option("dialog [name=lab_id]", label="Laboratoire Démo Nord")
+    options = patient.locator("dialog [name=lab_request_id] option").all_inner_texts()
+    assert len(options) >= 2 and "Aucune analyse précise" in options[0]       # the patient's own prescriptions are offered
+    prescribed = patient.locator("dialog [name=lab_request_id] option", has_text="Bilan complet").first.get_attribute("value")
+    patient.select_option("dialog [name=lab_request_id]", value=prescribed)                  # chosen by what it is, never by position
+    patient.fill("dialog [name=requested_date]", "2031-03-04T08:30")
+    submit(patient)
+    expect(visits.locator("tbody tr")).to_have_count(2)
+
+    # the doctor only sees the consultation (with the patient's name) and answers with ANOTHER date
     doctor = other_user(page, "dr_benali")
     section(doctor, "doctor", "appointments")
     pending = row(doctor, "Karim").filter(has_text="En attente")
+    expect(pending).to_have_count(1)
+    assert "Visite au laboratoire" not in doctor.inner_text("table")
     button(doctor, "Proposer une date", pending).click()
     doctor.fill("dialog [name=date]", "2031-03-05T09:00")
     submit(doctor)
     expect(row(doctor, "Karim").filter(has_text="Confirmé par le médecin")).to_have_count(1)
 
+    # the patient has to accept the doctor's date: it is NOT final yet
+    section(patient, "patient", "appointments")
+    waiting = consultations.locator("tbody tr").filter(has_text="Confirmé par le médecin")
+    expect(waiting).to_have_count(1)
+    button(patient, "Confirmer cette date", waiting).click()
+    expect(consultations.locator("tbody tr").filter(has_text="Finalisé")).to_have_count(2)
+
+    # the laboratory only sees visits, by pseudonymous code, and confirms the patient's date: final at once
     lab = other_user(page, "lab_nord")
     section(lab, "lab", "appointments")
-    proposed = row(lab, "P-413771").filter(has_text="Confirmé par le médecin")
-    expect(proposed).to_have_count(1)
-    assert "Karim" not in lab.inner_text("table")                                       # the lab only sees the pseudonymous code
-    button(lab, "Confirmer cette date", proposed).click()
-    expect(row(lab, "P-413771").filter(has_text="Finalisé")).to_have_count(2)           # the seeded one + this one
+    assert "Karim" not in lab.inner_text("table") and "Consultation" not in lab.inner_text("table")
+    new_visit = row(lab, "P-413771").filter(has_text="2031")
+    expect(new_visit).to_have_count(1)
+    button(lab, "Confirmer cette date", new_visit).click()
+    expect(row(lab, "P-413771").filter(has_text="2031").filter(has_text="Finalisé")).to_have_count(1)
 
     section(patient, "patient", "appointments")
-    expect(row(patient, "Finalisé")).to_have_count(2)
-    section(patient, "patient", "overview")
-    assert "2031" in patient.inner_text(".stat-value") or "2026" in patient.inner_text(".stat-value")
-    for p in (doctor, lab):
+    expect(visits.locator("tbody tr").filter(has_text="Finalisé")).to_have_count(1)
+    expect(visits.locator("tbody tr").filter(has_text="En attente")).to_have_count(1)      # the seeded one is still waiting
+    patient.screenshot(path=str(SHOTS / "30_patient_appointments.png"), full_page=True)
+    for p in (doctor, lab, patient):
         assert unexpected(p) == []
-    assert unexpected(patient) == []
+
+
+def test_patient_books_the_visit_for_a_prescribed_test_from_the_overview(page):
+    ui_login(page, "patient3")
+    section(page, "patient", "overview")
+    card = page.locator("#tests-to-do")
+    expect(card).to_be_visible()
+    assert "ARN du VHC" in card.inner_text()
+    todo = card.locator("tbody tr").filter(has_text="Planifiée")
+    expect(todo.get_by_text("Visite réservée")).to_have_count(1)                 # seeded: already has a finalized visit
+    assert button(page, "Réserver la visite", todo).count() == 0
+    ui = other_user(page, "patient1")
+    section(ui, "patient", "overview")
+    seeded = ui.locator("#tests-to-do tbody tr").filter(has_text="Bilan complet").filter(has_text="Demandée")
+    expect(seeded.first.get_by_text("Visite réservée")).to_have_count(1)         # patient1's seeded prescription has a visit booked
+    todo_p2 = other_user(page, "patient2")
+    section(todo_p2, "patient", "overview")
+    row_p2 = todo_p2.locator("#tests-to-do tbody tr").filter(has_text="Laboratoire Démo Sud").filter(has_text="Demandée")
+    button(todo_p2, "Réserver la visite", row_p2).click()                        # prefilled laboratory and test
+    assert todo_p2.locator("dialog [name=kind]").input_value() == "lab_visit"
+    expect(todo_p2.locator("dialog [name=lab_id] option:checked")).to_have_text("Laboratoire Démo Sud")   # the laboratory of THIS prescription
+    expect(todo_p2.locator("dialog [name=lab_request_id] option:checked")).to_contain_text("Bilan complet")
+    todo_p2.fill("dialog [name=requested_date]", "2031-05-05T11:00")
+    submit(todo_p2)
+    section(todo_p2, "patient", "overview")
+    expect(todo_p2.locator("#tests-to-do tbody tr").filter(has_text="Laboratoire Démo Sud").filter(has_text="Demandée").get_by_text("Visite réservée")).to_have_count(1)
+    for p in (ui, todo_p2):
+        assert unexpected(p) == []
+    assert unexpected(page) == []
 
 
 # ============================================================ patient
@@ -303,13 +359,13 @@ def test_patient_sees_results_history_and_resources(page):
     assert unexpected(page) == []
 
 
-def test_patient_without_released_results_sees_an_explanation(page):
-    ui_login(page, "patient4" if False else "patient2")
+def test_patient_sees_every_transmitted_result(page):
+    ui_login(page, "patient2")
     section(page, "patient", "overview")
     assert unexpected(page) == []
     ui_login_other = other_user(page, "patient3")
     section(ui_login_other, "patient", "results")
-    expect(ui_login_other.locator("table tbody tr")).to_have_count(1)                   # the newest HCV result is not released yet
+    expect(ui_login_other.locator("table tbody tr")).to_have_count(2)                   # both transmitted HCV results
 
 
 def test_change_password_from_settings(page):

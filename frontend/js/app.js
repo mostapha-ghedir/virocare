@@ -363,6 +363,12 @@ function notificationBell() {
       list.append(h('div', { class: `item ${n.is_read ? '' : 'unread'}` },
         h('div', { i18n: known ? `notifications.${n.message_key}` : 'notifications.generic', i18nParams: n.params || undefined }),
         h('div', { class: 'muted' }, formatDateTime(n.created_at)),
+        n.params?.request_id && n.message_key.startsWith('notif_thread_')
+          ? h('button', { class: 'btn btn-secondary btn-sm', type: 'button', i18n: 'notifications.open_thread', onClick: async () => {
+            list.hidden = true; button.setAttribute('aria-expanded', 'false');
+            try { await api.put(`/api/notifications/${n.id}/read`); await refresh(); } catch { /* opening the thread matters more */ }
+            document.dispatchEvent(new CustomEvent('virocare:open-thread', { detail: { requestId: n.params.request_id } }));
+          } }) : null,
         n.is_read ? null : h('button', { class: 'btn btn-ghost btn-sm', type: 'button', i18n: 'notifications.mark_read',
           onClick: async () => { try { await api.put(`/api/notifications/${n.id}/read`); await refresh(); } catch (e) { toast(errorMessage(e), 'error'); } } })));
     }

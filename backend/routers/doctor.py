@@ -53,31 +53,24 @@ def update_record(record_id: int, data: MedicalRecordUpdate, request: Request, u
 @router.get("/requests", response_model=list[LabRequestOut])
 def requests_(user: DoctorUser, db: DB):
     doctor = get_doctor_for_user(db, user)
-    return [laboratory_service.doctor_request_view(db, r) for r in laboratory_service.list_doctor_requests(db, doctor)]
+    return [laboratory_service.doctor_request_view(db, r, user.id) for r in laboratory_service.list_doctor_requests(db, doctor)]
 
 
 @router.post("/requests", response_model=LabRequestOut, status_code=201)
 def create_request(data: LabRequestCreate, request: Request, user: DoctorUser, db: DB):
     lr = laboratory_service.create_request(db, get_doctor_for_user(db, user), data, request)
-    return laboratory_service.doctor_request_view(db, lr)
+    return laboratory_service.doctor_request_view(db, lr, user.id)
 
 
 @router.put("/requests/{request_id}/cancel", response_model=LabRequestOut)
 def cancel_request(request_id: int, request: Request, user: DoctorUser, db: DB):
     lr = laboratory_service.doctor_cancel_request(db, get_doctor_for_user(db, user), request_id, request)
-    return laboratory_service.doctor_request_view(db, lr)
+    return laboratory_service.doctor_request_view(db, lr, user.id)
 
 
 @router.get("/results", response_model=list[ResultContextOut])
 def results(user: DoctorUser, db: DB):
     return laboratory_service.doctor_results(db, get_doctor_for_user(db, user))
-
-
-@router.put("/results/{result_id}/release", response_model=ResultContextOut)
-def release_result(result_id: int, request: Request, user: DoctorUser, db: DB):
-    """Release a laboratory-transmitted result to the patient (the doctor decides)."""
-    result = laboratory_service.release_result(db, get_doctor_for_user(db, user), result_id, request)
-    return laboratory_service.result_view(db, result)
 
 
 @router.get("/appointments", response_model=list[AppointmentDoctorView])

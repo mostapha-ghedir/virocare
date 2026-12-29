@@ -206,31 +206,28 @@ def test_sensitive_lab_actions_are_audited(client, world, session):
 
 
 # ---------- visibility of results ----------
-def test_patient_sees_only_results_released_by_the_doctor(client, world, session):
+def test_transmission_shows_the_result_to_the_doctor_and_the_patient_at_once(client, world, session):
     lr, res, h = validated_result(client, world, session)
     ph, dh = login(client, "pat1"), login(client, "doc1")
     # validated only -> nobody outside the lab sees it
     assert client.get("/api/patient/results", headers=ph).json() == []
     assert client.get("/api/doctor/results", headers=dh).json() == []
-    # transmitted by the lab -> the DOCTOR sees it, the patient still does not
-    client.put(f"/api/lab/results/{res['id']}/transmit", headers=h)
-    assert len(client.get("/api/doctor/results", headers=dh).json()) == 1
-    assert client.get("/api/doctor/results", headers=dh).json()[0]["released_at"] is None
-    assert client.get("/api/patient/results", headers=ph).json() == []
     assert client.get(f"/api/patient/results/{res['id']}", headers=ph).status_code == 404
-    # released by the doctor -> now the patient sees it
-    assert client.put(f"/api/doctor/results/{res['id']}/release", headers=dh).status_code == 200
+    # transmitted by the lab -> the doctor AND the patient see it immediately (the patient has a right to their results)
+    assert client.put(f"/api/lab/results/{res['id']}/transmit", headers=h).status_code == 200
+    seen_by_doctor = client.get("/api/doctor/results", headers=dh).json()
+    assert len(seen_by_doctor) == 1 and seen_by_doctor[0]["released_at"] is not None
     got = client.get("/api/patient/results", headers=ph).json()
     assert len(got) == 1 and got[0]["cd4_count"] == 450 and got[0]["test_type"] == "full_panel" and got[0]["released_at"]
     assert "validated_by" not in got[0] and "entered_by" not in got[0]
     assert client.get(f"/api/patient/results/{res['id']}", headers=ph).status_code == 200
     assert len(client.get(f"/api/doctor/patients/{profile(world.pat).id}/results", headers=dh).json()) == 1
+    assert client.put(f"/api/doctor/results/{res['id']}/release", headers=dh).status_code in (404, 405)    # the old step no longer exists
 
 
 def test_patient_cannot_see_another_patients_result(client, world, session):
     lr, res, h = validated_result(client, world, session)
     client.put(f"/api/lab/results/{res['id']}/transmit", headers=h)
-    client.put(f"/api/doctor/results/{res['id']}/release", headers=login(client, "doc1"))
     p2 = login(client, "pat2")
     assert client.get("/api/patient/results", headers=p2).json() == []
     assert client.get(f"/api/patient/results/{res['id']}", headers=p2).status_code == 404
@@ -252,15 +249,16 @@ def test_revoked_assignment_hides_results_from_doctor(client, world, session):
     assert client.get("/api/doctor/results", headers=dh).json() == []
 
 
-def test_transmission_notifies_doctor_and_release_notifies_patient(client, world, session):
+def test_transmission_notifies_both_the_doctor_and_the_patient(client, world, session):
     lr, res, h = validated_result(client, world, session)
-    client.put(f"/api/lab/results/{res['id']}/transmit", headers=h)
     keys = lambda name: [n["message_key"] for n in client.get("/api/notifications", headers=login(client, name)).json()]  # noqa: E731
-    assert "notif_result_available" in keys("doc1") and "notif_result_released" not in keys("pat1")
-    assert "notif_result_available" not in keys("pat1")
-    client.put(f"/api/doctor/results/{res['id']}/release", headers=login(client, "doc1"))
-    assert "notif_result_released" in keys("pat1")
-    assert "450" not in str(client.get("/api/notifications", headers=login(client, "pat1")).json())
+    assert "notif_result_available" not in keys("doc1") and "notif_result_ready" not in keys("pat1")          # nothing before transmission
+    client.put(f"/api/lab/results/{res['id']}/transmit", headers=h)
+    assert "notif_result_available" in keys("doc1") and "notif_result_ready" in keys("pat1")
+    assert "450" not in str(client.get("/api/notifications", headers=login(client, "pat1")).json())          # no medical value in notifications
+    from backend.models import AuditLog
+    entry = session.scalar(select(AuditLog).where(AuditLog.action == "lab_result_transmitted"))
+    assert '"doctor"' in entry.details and '"patient"' in entry.details
 
 
 # ---------- technicians ----------

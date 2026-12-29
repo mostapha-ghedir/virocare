@@ -53,6 +53,8 @@ class LabRequestOut(BaseModel):
     scheduled_at: datetime | None
     updated_at: datetime
     result_id: int | None = None
+    awaiting: str | None = None        # 'doctor' | 'lab' | None (who must answer in the conversation)
+    unread_messages: int = 0
 
 
 class LabResultCreate(BaseModel):
@@ -120,3 +122,17 @@ class LabRequestForLab(BaseModel):
     updated_at: datetime
     result: LabResultOut | None = None
     revision_count: int = 0
+    awaiting: str | None = None
+    unread_messages: int = 0
+
+
+class PatientLabRequestOut(BaseModel):
+    """What a patient may know about the tests their doctor ordered (no clinical notes)."""
+    id: int
+    test_type: str
+    status: str
+    lab_id: int
+    lab_name: str
+    doctor_name: str
+    requested_at: datetime
+    scheduled_at: datetime | None

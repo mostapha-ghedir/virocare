@@ -175,7 +175,11 @@
     "notif_appointment_proposed": "Une date a été proposée pour le rendez-vous n°{appointment_id}.",
     "notif_appointment_confirmed": "Le rendez-vous n°{appointment_id} a été confirmé par une partie.",
     "notif_appointment_finalized": "Le rendez-vous n°{appointment_id} est finalisé.",
-    "notif_result_released": "Votre médecin vous a communiqué un nouveau résultat (n°{result_id})."
+    "notif_thread_message": "Nouveau message sur la demande d'analyse n°{request_id}.",
+    "notif_thread_issue": "Un problème a été signalé sur la demande d'analyse n°{request_id}.",
+    "notif_thread_resolved": "La discussion sur la demande n°{request_id} a été clôturée.",
+    "open_thread": "Ouvrir la conversation",
+    "notif_result_ready": "Un nouveau résultat est disponible (n°{result_id})."
   },
   "validation": {
     "required": "Ce champ est obligatoire.",
@@ -213,7 +217,10 @@
     "datetime_parsing": "Saisissez une date et une heure valides.",
     "datetime_from_date_parsing": "Saisissez une date et une heure valides.",
     "string_pattern_mismatch": "Format invalide.",
-    "json_invalid": "Données invalides."
+    "json_invalid": "Données invalides.",
+    "issue_type_required": "Choisissez le type de problème.",
+    "issue_type_not_allowed": "Un message simple n'a pas de type de problème.",
+    "appointment_provider_mismatch": "Choisissez un médecin pour une consultation, ou un laboratoire pour une visite au laboratoire."
   },
   "errors": {
     "generic": "Une erreur est survenue. Veuillez réessayer.",
@@ -270,7 +277,13 @@
     "password_unchanged": "Le nouveau mot de passe doit être différent de l'actuel.",
     "question_not_found": "Question introuvable.",
     "question_already_handled": "Cette question a déjà été traitée par un autre médecin.",
-    "invalid_current_password": "Le mot de passe actuel est incorrect."
+    "invalid_current_password": "Le mot de passe actuel est incorrect.",
+    "identifying_information": "Ce texte contient des informations qui identifient le patient. Le laboratoire ne doit voir que le code du patient.",
+    "thread_closed": "Cette demande est annulée : la conversation est fermée.",
+    "thread_not_waiting": "Rien n'est en attente de réponse.",
+    "recollection_not_possible": "Un nouveau prélèvement ne peut être demandé qu'entre le prélèvement et la validation.",
+    "request_not_bookable": "Une visite ne peut être réservée qu'avant le prélèvement.",
+    "already_confirmed": "Vous avez déjà confirmé cette date."
   },
   "landing": {
     "title": "VIROCARE — Suivi du VIH et des hépatites B et C",
@@ -287,10 +300,10 @@
     "f_privacy_text": "Les laboratoires travaillent avec un code, jamais avec votre nom ni vos coordonnées.",
     "f_requests_title": "Demandes d'analyses",
     "f_requests_text": "De la demande au résultat validé, chaque étape est contrôlée et tracée.",
-    "f_results_title": "Résultats communiqués par votre médecin",
-    "f_results_text": "Votre médecin reçoit d'abord le résultat du laboratoire, puis décide de vous le communiquer.",
+    "f_results_title": "Vos résultats, dès qu'ils sont prêts",
+    "f_results_text": "Le laboratoire envoie chaque résultat validé à votre médecin et à vous en même temps. Votre médecin peut ensuite vous l'expliquer.",
     "f_appointments_title": "Rendez-vous",
-    "f_appointments_text": "Un rendez-vous n'est définitif que lorsque le médecin et le laboratoire confirment la même date.",
+    "f_appointments_text": "Réservez une consultation chez votre médecin et, séparément, une visite au laboratoire. Une date est définitive lorsque les deux parties la confirment.",
     "f_space_title": "Espace des médecins",
     "f_space_text": "Un espace professionnel où les médecins partagent actualités, études et répondent aux questions du public.",
     "articles_title": "Actualités et cours",
@@ -381,23 +394,32 @@
     "cancel_confirm": "Annuler ce rendez-vous ?",
     "cancelled_ok": "Rendez-vous annulé.",
     "empty": "Aucun rendez-vous pour le moment.",
-    "doctor_intro": "Un rendez-vous n'est définitif que lorsque vous ET le laboratoire confirmez la même date. Changer la date annule la confirmation de l'autre partie.",
+    "doctor_intro": "Les patients vous demandent une consultation. Un rendez-vous est définitif lorsque vous ET le patient confirmez la même date ; si vous proposez une autre date, le patient doit la confirmer.",
     "confirmed": "Confirmé",
     "awaiting": "En attente",
     "help": {
-      "pending": "En attente d'une date proposée ou confirmée.",
-      "confirmed_by_lab": "Le laboratoire a confirmé cette date. En attente du médecin.",
-      "confirmed_by_doctor": "Le médecin a confirmé cette date. En attente du laboratoire.",
-      "finalized": "Définitif : le médecin et le laboratoire ont confirmé la même date.",
+      "pending": "Le patient a demandé cette date. En attente que le médecin ou le laboratoire la confirme ou en propose une autre.",
+      "confirmed_by_lab": "Le laboratoire a proposé ou confirmé cette date. En attente de la réponse du patient.",
+      "confirmed_by_doctor": "Le médecin a proposé ou confirmé cette date. En attente de la réponse du patient.",
+      "finalized": "Définitif : le patient et le médecin (ou le laboratoire) ont confirmé la même date.",
       "cancelled": "Ce rendez-vous a été annulé."
     },
     "status_guide": "Signification de chaque statut",
-    "flow_1": "Une date est proposée",
-    "flow_1_text": "Le médecin ou le laboratoire propose une date.",
-    "flow_2": "Les deux parties confirment",
-    "flow_2_text": "Le médecin et le laboratoire doivent chacun confirmer la même date.",
-    "flow_3": "Le rendez-vous est définitif",
-    "flow_3_text": "Modifier la date annule la confirmation de l'autre partie."
+    "flow_1": "Le patient demande une date",
+    "flow_1_text": "Le patient demande une consultation chez un médecin ou une visite au laboratoire, à la date de son choix.",
+    "flow_2": "Le médecin ou le laboratoire répond",
+    "flow_2_text": "Il confirme cette date, ou en propose une autre que le patient doit confirmer.",
+    "flow_3": "Les deux sont d'accord : le rendez-vous est définitif",
+    "flow_3_text": "Il est définitif lorsque le patient et le prestataire ont confirmé la même date. Changer la date annule la confirmation de l'autre partie.",
+    "type": "Type de rendez-vous",
+    "kind": {
+      "consultation": "Consultation chez un médecin",
+      "lab_visit": "Visite au laboratoire"
+    },
+    "with": "Avec",
+    "linked_request": "Analyse concernée par la visite (facultatif)",
+    "linked_request_hint": "Choisissez l'une des analyses prescrites par votre médecin dans ce laboratoire.",
+    "no_request": "Aucune analyse précise"
   },
   "settings": {
     "account": "Mon compte",
@@ -411,10 +433,11 @@
   },
   "overview": {
     "open_requests": "Demandes d'analyses en cours",
-    "to_release": "Résultats à communiquer",
-    "to_release_title": "Résultats en attente de communication au patient",
     "pending_questions": "Questions du public en attente",
-    "recent_requests": "Demandes d'analyses récentes"
+    "recent_requests": "Demandes d'analyses récentes",
+    "conversations": "Conversations à suivre",
+    "new_results": "Résultats reçus (14 jours)",
+    "latest_results": "Derniers résultats reçus"
   },
   "space": {
     "intro": "Espace professionnel réservé aux médecins approuvés : partagez actualités, études et recommandations avec vos confrères.",
@@ -487,23 +510,18 @@
   },
   "results": {
     "details": "Détails du résultat",
-    "doctor_intro": "Résultats transmis par les laboratoires. Le patient ne voit un résultat qu'après que vous le lui avez communiqué.",
-    "empty_doctor": "Aucun résultat ne vous a encore été transmis.",
+    "doctor_intro": "Résultats transmis par les laboratoires pour vos demandes. Le patient les reçoit au même moment.",
+    "empty_doctor": "Aucun résultat n'a encore été transmis pour vos demandes.",
     "no_data": "Aucun résultat transmis pour le moment.",
-    "nothing_to_release": "Rien en attente.",
     "received": "Reçu le",
     "values": "Valeurs",
-    "release": "Communiquer au patient",
-    "release_confirm": "Communiquer ce résultat à votre patient ? Il pourra le consulter immédiatement.",
-    "released_ok": "Résultat communiqué au patient.",
-    "released": "Communiqué au patient",
-    "not_released": "Non communiqué",
     "flow_1": "Le laboratoire transmet",
     "flow_1_text": "Un résultat validé parvient au médecin prescripteur.",
     "flow_2": "Le médecin communique",
     "flow_2_text": "Seul le médecin décide du moment où le patient peut la voir.",
     "flow_3": "Le patient peut la lire",
-    "flow_3_text": "Visible dans l'espace du patient une fois communiquée."
+    "flow_3_text": "Visible dans l'espace du patient une fois communiquée.",
+    "visible_to_patient": "Visible par le patient"
   },
   "lab": {
     "main_note": "Vous êtes connecté avec le compte principal du laboratoire : vous pouvez valider, transmettre, corriger et annuler.",
@@ -523,12 +541,12 @@
     "validate": "Valider",
     "validate_confirm": "Valider ces résultats ? Après validation, ils ne peuvent être modifiés que par une correction tracée.",
     "validated_ok": "Résultats validés.",
-    "transmit": "Transmettre au médecin",
-    "transmit_confirm": "Transmettre les résultats validés au médecin prescripteur ? Le médecin décide quand les communiquer au patient.",
-    "transmitted_ok": "Résultats transmis au médecin.",
+    "transmit": "Transmettre au médecin et au patient",
+    "transmit_confirm": "Transmettre les résultats validés au médecin prescripteur ET au patient ? Les deux les verront immédiatement. Vous ne connaissez le patient que par un code.",
+    "transmitted_ok": "Résultats transmis au médecin et au patient.",
     "correct": "Corriger",
     "correction_reason": "Motif de la correction",
-    "correction_notice": "Les valeurs précédentes sont conservées dans une révision tracée. La demande repasse « en cours » et doit être validée puis transmise à nouveau ; le patient ne verra pas le résultat tant que le médecin ne l'aura pas à nouveau communiqué.",
+    "correction_notice": "Les valeurs précédentes sont conservées dans une révision tracée. La demande repasse « en cours » et doit être validée puis transmise à nouveau ; d'ici là ni le médecin ni le patient ne voient le résultat.",
     "corrected_ok": "Correction enregistrée.",
     "status_updated": "Demande mise à jour.",
     "details": "Détails de la demande",
@@ -539,20 +557,20 @@
     "state": {
       "draft": "Brouillon",
       "validated": "Validé",
-      "transmitted": "Transmis au médecin"
+      "transmitted": "Transmis au médecin et au patient"
     },
     "entry_intro": "Demandes en cours d'analyse. Saisissez ou modifiez les résultats ici ; personne hors du laboratoire ne les voit avant validation et transmission.",
     "entry_empty": "Aucune demande en cours d'analyse.",
     "validation_intro": "Résultats en attente de validation. Seul le compte principal du laboratoire peut valider.",
     "validation_empty": "Aucun résultat en attente de validation.",
-    "transmission_intro": "Les résultats validés sont transmis au médecin prescripteur. Une correction reste possible ensuite et laisse une trace d'audit.",
+    "transmission_intro": "Les résultats validés sont transmis en même temps au médecin prescripteur et au patient. Une correction reste possible : elle retire le résultat aux deux jusqu'à nouvelle validation et transmission, et laisse une trace d'audit.",
     "transmission_empty": "Aucun résultat validé pour le moment.",
     "ov_new": "Nouvelles demandes",
     "ov_analysis": "En analyse",
-    "ov_transmit": "À transmettre aux médecins",
+    "ov_transmit": "À transmettre (médecin et patient)",
     "ov_appointments": "Rendez-vous ouverts",
     "ov_todo": "Travail en cours",
-    "appointments_intro": "Vous ne voyez que le code pseudonyme du patient. Une date est définitive lorsque vous et le médecin confirmez la même date.",
+    "appointments_intro": "Les patients réservent des visites dans votre laboratoire. Vous ne voyez que le code pseudonyme du patient. Une visite est définitive lorsque vous et le patient confirmez la même date.",
     "tech_new": "Nouveau compte technicien",
     "tech_created": "Compte technicien créé.",
     "tech_intro": "Les techniciens travaillent uniquement dans votre laboratoire. Ils ne peuvent ni valider, ni transmettre, ni corriger, ni annuler, ni créer de comptes.",
@@ -568,18 +586,19 @@
     "perm_validate": "Valider les résultats",
     "perm_transmit": "Transmettre les résultats au médecin",
     "perm_correct": "Corriger les résultats validés",
-    "perm_manage": "Gérer les comptes techniciens"
+    "perm_manage": "Gérer les comptes techniciens",
+    "reschedule": "Changer la date"
   },
   "patient": {
     "new_appointment": "Demander un rendez-vous",
     "send_request": "Envoyer la demande",
-    "appointment_requested": "Rendez-vous demandé. Votre médecin et le laboratoire vous proposeront une date.",
-    "appointment_help": "Choisissez votre médecin, un laboratoire et la date souhaitée. Le médecin et le laboratoire conviennent ensuite d'une date définitive.",
+    "appointment_requested": "Rendez-vous demandé. Le médecin ou le laboratoire confirmera la date ou en proposera une autre.",
+    "appointment_help": "Réservez une consultation chez votre médecin, ou une visite au laboratoire (par exemple pour les analyses prescrites). Ce sont deux rendez-vous distincts : on voit en général le médecin d'abord, puis le laboratoire.",
     "notes_hint": "N'écrivez pas de détails médicaux ici.",
-    "appointments_intro": "Suivez l'état de vos rendez-vous. Une date devient définitive lorsque votre médecin et le laboratoire la confirment.",
+    "appointments_intro": "Les consultations et les visites au laboratoire se réservent séparément. Une date est définitive lorsque vous et le médecin (ou le laboratoire) confirmez la même date.",
     "no_appointments": "Vous n'avez encore aucun rendez-vous.",
-    "results_intro": "Résultats que votre médecin vous a communiqués.",
-    "no_results": "Aucun résultat ne vous a encore été communiqué. Votre médecin vous transmet chaque résultat après l'avoir reçu du laboratoire.",
+    "results_intro": "Résultats que les laboratoires vous ont transmis.",
+    "no_results": "Aucun résultat pour le moment. Dès qu'un laboratoire valide et envoie un résultat, vous le recevez ici en même temps que votre médecin.",
     "not_a_diagnosis": "Ces valeurs ne constituent pas un diagnostic. Seul votre médecin peut les interpréter.",
     "history_intro": "L'évolution de vos résultats dans le temps, un graphique par mesure.",
     "ov_next": "Prochain rendez-vous",
@@ -588,9 +607,21 @@
     "ov_latest": "Derniers résultats",
     "privacy_note": "Les laboratoires ne voient qu'un code pseudonyme à la place de votre nom, et chaque accès à vos données est journalisé.",
     "welcome_title": "Bienvenue, {name}",
-    "welcome_text": "Voici un résumé de vos rendez-vous et des résultats que votre médecin vous a communiqués.",
+    "welcome_text": "Voici un résumé de vos rendez-vous et des résultats que les laboratoires vous ont transmis.",
     "ov_next_none": "Aucun rendez-vous confirmé pour le moment.",
-    "ov_resources_text": "Des informations fiables sur le VIH et les hépatites, choisies par l'administration."
+    "ov_resources_text": "Des informations fiables sur le VIH et les hépatites, choisies par l'administration.",
+    "section_consultations": "Consultations chez les médecins",
+    "section_lab_visits": "Visites au laboratoire",
+    "book_consultation": "Réserver une consultation",
+    "book_lab_visit": "Réserver une visite au laboratoire",
+    "consultations_intro": "Voyez votre médecin pour parler de votre santé et faire prescrire vos analyses.",
+    "lab_visits_intro": "Rendez-vous dans un laboratoire pour les analyses prescrites par votre médecin.",
+    "no_consultations": "Aucune consultation réservée pour le moment.",
+    "no_lab_visits": "Aucune visite au laboratoire réservée pour le moment.",
+    "tests_to_do": "Analyses prescrites par votre médecin",
+    "no_tests": "Aucune analyse ne vous attend.",
+    "book_visit_for": "Réserver la visite",
+    "visit_booked": "Visite réservée"
   },
   "admin": {
     "st_patients": "Patients",
@@ -654,5 +685,39 @@
     "visible": "Visible",
     "moderated_ok": "Modération appliquée.",
     "delete_confirm": "Supprimer définitivement ?"
+  },
+  "thread": {
+    "title": "Conversation de la demande",
+    "open": "Conversation",
+    "write": "Écrire un message",
+    "placeholder": "Écrivez votre message… (Ctrl+Entrée pour envoyer)",
+    "send": "Envoyer",
+    "type": "Type de message",
+    "plain_message": "Message",
+    "resolve": "Marquer comme résolu",
+    "empty": "Aucun message pour le moment. Utilisez cet espace pour échanger sur cette demande.",
+    "your_turn": "En attente de votre réponse",
+    "their_turn": "En attente de l'autre partie",
+    "nothing_pending": "Rien en attente",
+    "unread": "{count} message(s) non lu(s)",
+    "doctor_notice": "Le laboratoire ne voit que le code du patient. N'écrivez jamais son nom, son téléphone ni son e-mail : le serveur refuse ces messages.",
+    "lab_notice": "Vous ne connaissez le patient que par un code. Choisissez un type de problème lorsqu'un élément bloque l'analyse : le médecin est notifié et la demande indique à qui c'est le tour.",
+    "recollection_note": "La demande repasse à « Planifiée » pour organiser un nouveau prélèvement. Possible uniquement avant la validation des résultats.",
+    "issue": {
+      "sample_unsuitable": "Échantillon inutilisable",
+      "recollection_needed": "Nouveau prélèvement nécessaire",
+      "info_missing": "Information manquante",
+      "delay": "Retard",
+      "other": "Autre problème"
+    },
+    "event": {
+      "generic": "Événement enregistré",
+      "request_created": "Demande créée ({test})",
+      "status_changed": "Statut : {from} → {to}",
+      "rescheduled": "La date a été modifiée",
+      "result_corrected": "Résultat corrigé (révision {revision})",
+      "resolved_by_doctor": "Le médecin a clos la discussion",
+      "resolved_by_lab": "Le laboratoire a clos la discussion"
+    }
   }
 }

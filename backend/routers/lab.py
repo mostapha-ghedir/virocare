@@ -25,20 +25,20 @@ DB = Annotated[Session, Depends(get_db)]
 @router.get("/requests", response_model=list[LabRequestForLab])
 def requests_(user: LabStaff, db: DB, status: str | None = None):
     lab = get_lab_for_user(db, user)
-    return [laboratory_service.lab_request_view(db, r) for r in laboratory_service.list_lab_requests(db, lab, status)]
+    return [laboratory_service.lab_request_view(db, r, user.id) for r in laboratory_service.list_lab_requests(db, lab, status)]
 
 
 @router.get("/requests/{request_id}", response_model=LabRequestForLab)
 def request_detail(request_id: int, user: LabStaff, db: DB):
     lab = get_lab_for_user(db, user)
-    return laboratory_service.lab_request_view(db, laboratory_service.get_lab_request(db, lab, request_id))
+    return laboratory_service.lab_request_view(db, laboratory_service.get_lab_request(db, lab, request_id), user.id)
 
 
 @router.put("/requests/{request_id}/status", response_model=LabRequestForLab)
 def update_status(request_id: int, data: LabRequestStatusUpdate, request: Request, user: LabStaff, db: DB):
     lab = get_lab_for_user(db, user)
     lr = laboratory_service.change_status(db, user, lab, request_id, data.status, data.scheduled_at, request)
-    return laboratory_service.lab_request_view(db, lr)
+    return laboratory_service.lab_request_view(db, lr, user.id)
 
 
 @router.post("/requests/{request_id}/results", response_model=LabResultOut, status_code=201)
