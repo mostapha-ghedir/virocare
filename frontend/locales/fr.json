@@ -30,7 +30,9 @@
     "created_at": "Créé le",
     "show_values": "Afficher les valeurs",
     "edit": "Modifier",
-    "breadcrumb": "Fil d'Ariane"
+    "breadcrumb": "Fil d'Ariane",
+    "prev_page": "Page précédente",
+    "next_page": "Page suivante"
   },
   "nav": {
     "broadcast": "Annonces et vidéos",
@@ -285,7 +287,9 @@
     "thread_not_waiting": "Rien n'est en attente de réponse.",
     "recollection_not_possible": "Un nouveau prélèvement ne peut être demandé qu'entre le prélèvement et la validation.",
     "request_not_bookable": "Une visite ne peut être réservée qu'avant le prélèvement.",
-    "already_confirmed": "Vous avez déjà confirmé cette date."
+    "already_confirmed": "Vous avez déjà confirmé cette date.",
+    "invalid_video": "Le fichier vidéo est invalide (MP4 ou WebM uniquement).",
+    "video_too_large": "La vidéo dépasse la taille maximale autorisée."
   },
   "landing": {
     "title": "VIROCARE — Suivi du VIH et des hépatites B et C",
@@ -299,7 +303,7 @@
     "f_access_title": "Accès sécurisé par rôle",
     "f_access_text": "Chacun ne voit que ce que son rôle et sa relation avec le patient autorisent.",
     "f_privacy_title": "Patients pseudonymisés",
-    "f_privacy_text": "Les laboratoires travaillent avec un code, jamais avec votre nom ni vos coordonnées.",
+    "f_privacy_text": "Les laboratoires ne voient jamais votre nom : ils identifient votre échantillon par un code pseudonyme.",
     "f_requests_title": "Demandes d'analyses",
     "f_requests_text": "De la demande au résultat validé, chaque étape est contrôlée et tracée.",
     "f_results_title": "Vos résultats, dès qu'ils sont prêts",
@@ -315,10 +319,10 @@
     "labs_text": "Laboratoires approuvés de la plateforme.",
     "address": "Adresse",
     "services": "Services",
-    "open_map": "Ouvrir dans OpenStreetMap",
+    "open_map": "Ouvrir dans la carte",
     "videos_title": "Vidéos éducatives",
-    "watch_video": "Voir sur le site officiel",
-    "external_notice": "S'ouvre sur un site externe dans un nouvel onglet.",
+    "watch_video": "Regarder",
+    "external_notice": "S'ouvre sur un site externe, dans un nouvel onglet.",
     "about_title": "À propos du projet",
     "about_text": "VIROCARE est un projet de mémoire de Master 2 en cybersécurité. Il n'utilise que des données synthétiques et n'est pas un dispositif médical certifié : il ne pose aucun diagnostic et ne recommande aucun traitement.",
     "disclaimer": "Les informations de ce site ne remplacent pas un avis médical. En cas d'urgence, contactez les services d'urgence.",
@@ -345,7 +349,14 @@
     "footer_platform": "Plateforme",
     "footer_resources": "Ressources",
     "footer_access": "Accès",
-    "footer_academic": "Prototype académique : données synthétiques uniquement, pas un dispositif médical."
+    "footer_academic": "Prototype académique : données synthétiques uniquement, pas un dispositif médical.",
+    "map_note": "La carte localise le laboratoire à partir de son adresse : la plateforme ne stocke pas encore de coordonnées GPS.",
+    "cat_general": "Général",
+    "read_time": "{n} min de lecture",
+    "map_fallback": "La carte ne s’affiche pas ? Utilisez « ouvrir la carte ».",
+    "directions": "Itinéraire",
+    "copy_address": "Copier l’adresse",
+    "all_services": "Tous les services"
   },
   "qa": {
     "title": "Posez votre question à un médecin",
@@ -376,7 +387,12 @@
     "status_answered": "Répondu",
     "status_rejected": "Cette question ne peut pas être publiée.",
     "your_question": "Votre question",
-    "answer": "Réponse"
+    "answer": "Réponse",
+    "read_answer": "Afficher la réponse",
+    "track_waiting": "En attente de relecture par un médecin.",
+    "step_sent": "Question envoyée",
+    "step_review": "Examen par un médecin",
+    "step_answer": "Réponse"
   },
   "dash": {
     "title_doctor": "VIROCARE — Espace médecin",

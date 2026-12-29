@@ -30,7 +30,9 @@
     "created_at": "Created",
     "show_values": "Show values",
     "edit": "Edit",
-    "breadcrumb": "Breadcrumb"
+    "breadcrumb": "Breadcrumb",
+    "prev_page": "Previous page",
+    "next_page": "Next page"
   },
   "nav": {
     "broadcast": "Announcements & videos",
@@ -285,7 +287,9 @@
     "thread_not_waiting": "Nothing is waiting for an answer.",
     "recollection_not_possible": "A new sample can only be requested between sample collection and validation.",
     "request_not_bookable": "A visit can only be booked before the sample is collected.",
-    "already_confirmed": "You already confirmed this date."
+    "already_confirmed": "You already confirmed this date.",
+    "invalid_video": "Invalid video file (MP4 or WebM only).",
+    "video_too_large": "The video exceeds the maximum allowed size."
   },
   "landing": {
     "title": "VIROCARE — HIV, hepatitis B and C follow-up",
@@ -299,7 +303,7 @@
     "f_access_title": "Role-based secure access",
     "f_access_text": "Each person only sees what their role and relationship to the patient allow.",
     "f_privacy_title": "Pseudonymized patients",
-    "f_privacy_text": "Laboratories work with a code, never with your name or contact details.",
+    "f_privacy_text": "Laboratories never see your name: they identify your sample with a pseudonymous code.",
     "f_requests_title": "Laboratory requests",
     "f_requests_text": "From request to validated result, every step is controlled and recorded.",
     "f_results_title": "Your results, as soon as they are ready",
@@ -315,10 +319,10 @@
     "labs_text": "Approved laboratories of the platform.",
     "address": "Address",
     "services": "Services",
-    "open_map": "Open in OpenStreetMap",
+    "open_map": "Open in the map",
     "videos_title": "Educational videos",
-    "watch_video": "Watch on the official site",
-    "external_notice": "Opens an external site in a new tab.",
+    "watch_video": "Watch",
+    "external_notice": "Opens on an external site, in a new tab.",
     "about_title": "About the project",
     "about_text": "VIROCARE was designed as a Master 2 thesis project in cybersecurity. It uses synthetic data only and is not a certified medical device: it does not diagnose and does not recommend treatments.",
     "disclaimer": "Information on this site does not replace medical advice. In an emergency, contact emergency services.",
@@ -340,12 +344,19 @@
     "flow_3_text": "Nothing is visible to the patient before this step.",
     "flow_4_title": "The patient reads it",
     "flow_4_text": "With clear charts and no diagnostic interpretation.",
-    "qa_public_note": "Only questions answered by a doctor are made public, never your identity.",
+    "qa_public_note": "Only questions answered by a doctor are published, and never your identity.",
     "footer_tagline": "A secure collaboration platform for HIV, hepatitis B and C follow-up.",
     "footer_platform": "Platform",
     "footer_resources": "Resources",
     "footer_access": "Access",
-    "footer_academic": "Academic prototype: synthetic data only, not a medical device."
+    "footer_academic": "Academic prototype: synthetic data only, not a medical device.",
+    "map_note": "The map locates the laboratory from its address: the platform does not store GPS coordinates yet.",
+    "cat_general": "General",
+    "read_time": "{n} min read",
+    "map_fallback": "Map not showing? Use the open map button.",
+    "directions": "Directions",
+    "copy_address": "Copy address",
+    "all_services": "All services"
   },
   "qa": {
     "title": "Ask a doctor",
@@ -376,7 +387,12 @@
     "status_answered": "Answered",
     "status_rejected": "This question cannot be published.",
     "your_question": "Your question",
-    "answer": "Answer"
+    "answer": "Answer",
+    "read_answer": "Show the answer",
+    "track_waiting": "Waiting for a doctor to review it.",
+    "step_sent": "Question sent",
+    "step_review": "Doctor review",
+    "step_answer": "Answer"
   },
   "dash": {
     "title_doctor": "VIROCARE — Doctor space",

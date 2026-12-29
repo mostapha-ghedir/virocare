@@ -7,18 +7,20 @@
   <meta name="referrer" content="no-referrer">
   <meta name="color-scheme" content="light">
   <title data-i18n="auth.login_title">VIROCARE</title>
-  <link rel="stylesheet" href="css/style.css?v=20261211-r7">
-  <link rel="stylesheet" href="css/dashboard.css?v=20261211-r7">
-  <link rel="stylesheet" href="css/auth.css?v=20261211-r7">
-  <link rel="stylesheet" href="css/responsive.css?v=20261211-r7">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css?v=rev2026c">
+  <link rel="stylesheet" href="css/dashboard.css?v=rev2026c">
+  <link rel="stylesheet" href="css/auth.css?v=rev2026c">
+  <link rel="stylesheet" href="css/responsive.css?v=rev2026c">
+  <link rel="stylesheet" href="css/public.css?v=rev2026c">
 </head>
 <body class="auth-page">
   <a class="skip-link" href="#main-content" data-i18n="common.skip_to_content"></a>
   <div class="auth-shell">
-    <aside class="auth-aside" aria-hidden="false">
-      <a class="brand" href="index.html"><span class="brand-mark"><i data-lucide="shield-plus" aria-hidden="true"></i></span>VIROCARE</a>
+    <aside class="auth-aside">
+      <a class="brand" href="index.html"><span class="brand-mark"></span>VIROCARE</a>
       <img class="auth-aside-art" src="assets/images/liver-anatomical-cutout.webp" alt="" width="1413" height="897">
-      <div>
+      <div class="stack">
         <h2 data-i18n="auth.aside_title"></h2>
         <ul class="auth-points">
           <li><i data-lucide="lock" aria-hidden="true"></i><span data-i18n="auth.aside_p1"></span></li>
@@ -29,12 +31,13 @@
       <p class="auth-note" data-i18n="landing.footer"></p>
     </aside>
     <div class="auth-main">
-      <header class="auth-top"><a class="brand" href="index.html"><span class="brand-mark"><i data-lucide="shield-plus" aria-hidden="true"></i></span>VIROCARE</a><div data-lang-select></div></header>
+      <header class="auth-top"><a class="brand" href="index.html"><span class="brand-mark"></span>VIROCARE</a><div data-lang-select></div></header>
       <main id="main-content" class="auth-panel" tabindex="-1">
+        <p class="eyebrow"><i data-lucide="log-in" aria-hidden="true"></i><span data-i18n="landing.eyebrow"></span></p>
         <h1 data-i18n="auth.login_title"></h1>
         <p class="auth-sub" data-i18n="auth.login_sub"></p>
         <div id="notice" class="alert alert-info" hidden role="status"></div>
-        <form id="login-form" novalidate>
+        <form id="login-form" class="card" novalidate>
           <div class="field">
             <label for="identifier" data-i18n="auth.identifier"></label>
             <input id="identifier" name="identifier" required autocomplete="username" autocapitalize="none" spellcheck="false">
@@ -46,7 +49,7 @@
             <span class="error-text" data-error-for="password"></span>
           </div>
           <div class="alert alert-error" data-form-error hidden role="alert"></div>
-          <button class="btn btn-lg btn-block" type="submit"><span data-i18n="auth.submit_login"></span></button>
+          <button class="btn btn-lg btn-block" type="submit"><i data-lucide="log-in" aria-hidden="true"></i><span data-i18n="auth.submit_login"></span></button>
         </form>
         <p class="auth-foot"><span data-i18n="auth.no_account"></span> <a href="register.html" data-i18n="nav.register"></a></p>
         <p class="auth-foot"><a href="index.html" data-i18n="auth.back_home"></a></p>
@@ -54,6 +57,6 @@
     </div>
   </div>
   <script src="vendor/lucide.min.js"></script>
-  <script type="module" src="js/login.js?v=20261211-r7"></script>
+  <script type="module" src="js/login.js?v=rev2026c"></script>
 </body>
 </html>

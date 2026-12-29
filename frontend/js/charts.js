@@ -4,14 +4,14 @@ import { clear, h } from './app.js';
 import { formatDate, formatNumber, t } from './i18n.js';
 
 const METRICS = [
-  { field: 'viral_load_hiv', flag: 'hiv_below_detection', labelKey: 'metrics.viral_load_hiv', unitKey: 'units.copies_ml', color: '#14427d', log: true },
-  { field: 'cd4_count', flag: null, labelKey: 'metrics.cd4_count', unitKey: 'units.cells_mm3', color: '#0e7c86', log: false },
-  { field: 'hbv_dna', flag: 'hbv_below_detection', labelKey: 'metrics.hbv_dna', unitKey: 'units.iu_ml', color: '#2f6fb5', log: true },
-  { field: 'hcv_rna', flag: 'hcv_below_detection', labelKey: 'metrics.hcv_rna', unitKey: 'units.iu_ml', color: '#5b7fb0', log: true },
+  { field: 'viral_load_hiv', flag: 'hiv_below_detection', labelKey: 'metrics.viral_load_hiv', unitKey: 'units.copies_ml', color: '#1573e6', log: true },
+  { field: 'cd4_count', flag: null, labelKey: 'metrics.cd4_count', unitKey: 'units.cells_mm3', color: '#0c9b86', log: false },
+  { field: 'hbv_dna', flag: 'hbv_below_detection', labelKey: 'metrics.hbv_dna', unitKey: 'units.iu_ml', color: '#7c5cfc', log: true },
+  { field: 'hcv_rna', flag: 'hcv_below_detection', labelKey: 'metrics.hcv_rna', unitKey: 'units.iu_ml', color: '#f2547d', log: true },
 ];
 
 const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-if (window.Chart) { window.Chart.defaults.font.family = '"Inter Variable", "Noto Sans Arabic Variable", system-ui, sans-serif'; window.Chart.defaults.color = '#4f607a'; }
+if (window.Chart) { window.Chart.defaults.font.family = '"Inter Variable", "Noto Sans Arabic Variable", system-ui, sans-serif'; window.Chart.defaults.color = '#5b6c84'; }
 const live = new WeakMap();   // container -> Chart instances (destroyed on re-render to avoid leaks)
 
 /** results: transmitted results (ResultContextOut[]) sorted or not. Returns the number of charts drawn. */

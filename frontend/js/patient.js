@@ -97,8 +97,9 @@ async function resourcesSection(container) {
     const videos = items.filter((i) => i.video_url);
     return h('div', { class: 'stack' },
       h('div', { class: 'row' }, h('a', { class: 'btn btn-secondary', href: 'index.html#qa' }, icon('message-circle-question'), h('span', { i18n: 'landing.cta_ask' }))),
-      h('div', { class: 'grid cols-2' }, articles.map((a) => h('article', { class: 'card stack' },
-        h('span', { class: 'badge badge-teal' }, a.category), h('h2', {}, pick(a, 'title')),
+      h('div', { class: 'grid cols-2' }, articles.map((a) => h('article', { class: 'card article-card' },
+        h('div', { class: 'card-meta' }, h('span', { class: 'badge badge-teal' }, a.category)),
+        h('h3', {}, pick(a, 'title')),
         h('details', {}, h('summary', { i18n: 'landing.read_more' }), h('p', { class: 'prewrap' }, pick(a, 'content')))))),
       videos.length ? h('h2', { i18n: 'landing.videos_title' }) : null,
       h('div', { class: 'grid cols-3' }, videos.map((v) => h('div', { class: 'card link-card' }, h('strong', {}, pick(v, 'title')),
