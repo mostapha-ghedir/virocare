@@ -1,3 +1,4 @@
+import { apiBase, tokenStore } from './api.js';
 import { api } from './api.js';
 import { badge, confirmDialog, dataTable, h, initDashboard, mount, renderAsync, statCard, statusBadge } from './app.js';
 import { field, formDialog, runAction, text } from './ui_forms.js';
@@ -174,6 +175,33 @@ async function moderationSection(container) {
   await Promise.all([loadPosts(), loadQuestions()]);
 }
 
+function broadcastSection(container) {
+  const L = (fr, ar, en) => ({ fr, ar, en })[getLanguage()];
+  const audience = h('select', {}, [['doctor', L('Médecins', 'الأطباء', 'Doctors')], ['lab', L('Laboratoires', 'المخابر', 'Laboratories')],
+    ['patient', L('Patients', 'المرضى', 'Patients')], ['all', L('Tous', 'الجميع', 'Everyone')]].map(([value, label]) => h('option', { value }, label)));
+  const message = h('textarea', { rows: 4, maxlength: 2000 });
+  const post = h('input', { type: 'checkbox' });
+  const title = h('input', { type: 'text', maxlength: 200, placeholder: L('Titre de la vidéo', 'عنوان الفيديو', 'Video title') });
+  const file = h('input', { type: 'file', accept: 'video/mp4,video/webm' });
+  const button = (label, fn) => h('button', { class: 'btn btn-primary', type: 'button', onClick: async (e) => {
+    const b = e.currentTarget; b.disabled = true;
+    try { await fn(); toast(L('Terminé', 'تم بنجاح', 'Done'), 'success'); } catch { toast(t('errors.generic'), 'error'); }
+    b.disabled = false; } }, label);
+  mount(container, h('div', { class: 'stack' },
+    h('div', { class: 'card stack' }, h('h2', {}, L('Envoyer une annonce', 'إرسال إشعار', 'Send an announcement')), audience, message,
+      h('label', {}, post, ' ', L('Publier aussi dans l’espace médecins', 'النشر أيضاً في فضاء الأطباء', 'Also post in the doctors’ space')),
+      button(L('Envoyer', 'إرسال', 'Send'), async () => {
+        await api.post('/api/admin/broadcast', { audience: audience.value, message: message.value.trim(), post_to_doctors: post.checked });
+        message.value = ''; })),
+    h('div', { class: 'card stack' }, h('h2', {}, L('Téléverser une vidéo (MP4/WebM, 200 Mo)', 'رفع فيديو (MP4/WebM، بحد 200 ميغا)', 'Upload a video (MP4/WebM, 200 MB)')), title, file,
+      button(L('Téléverser', 'رفع', 'Upload'), async () => {
+        const video = file.files[0];
+        const res = await fetch(`${apiBase()}/api/admin/videos?title=${encodeURIComponent(title.value.trim())}`, {
+          method: 'POST', body: video, headers: { 'Content-Type': video.type, Authorization: `Bearer ${tokenStore.get()}` } });
+        if (!res.ok) throw new Error('upload');
+        title.value = ''; file.value = ''; }))));
+}
+
 await initDashboard({ role: 'admin', sections: [
   { id: 'overview', icon: 'layout-dashboard', labelKey: 'nav.overview', render: overviewSection },
   { id: 'approvals', icon: 'user-round-check', labelKey: 'nav.approvals', render: approvalsSection },
@@ -182,6 +210,7 @@ await initDashboard({ role: 'admin', sections: [
   { id: 'doctors', icon: 'stethoscope', labelKey: 'nav.doctors', render: usersSection('doctor') },
   { id: 'patients', icon: 'user-round', labelKey: 'nav.patients', render: usersSection('patient') },
   { id: 'content', icon: 'newspaper', labelKey: 'nav.content', render: contentSection },
+  { id: 'broadcast', icon: 'megaphone', labelKey: 'nav.broadcast', render: broadcastSection },
   { id: 'moderation', icon: 'shield-alert', labelKey: 'nav.moderation', render: moderationSection },
   { id: 'audit', icon: 'scroll-text', labelKey: 'nav.audit', render: auditSection },
   { id: 'settings', icon: 'settings', labelKey: 'nav.settings', render: settingsSection },

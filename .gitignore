@@ -8,3 +8,5 @@ __pycache__/
 venv/
 logs/
 demo_accounts.txt
+
+media/

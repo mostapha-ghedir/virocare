@@ -27,19 +27,38 @@ section('articles-list', () => api.publicGet('/api/public/content').then((rows) 
       a.created_at ? h('span', { class: 'post-meta' }, bdi(formatDate(a.created_at))) : null),
     h('h3', {}, pick(a, 'title')),
     h('p', { class: 'excerpt' }, excerpt(pick(a, 'content'))),
-    h('details', {}, h('summary', { i18n: 'landing.read_more' }), h('p', { class: 'prewrap' }, pick(a, 'content')))))));
+    h('button', { class: 'btn btn-secondary btn-sm', type: 'button', onClick: () => openModal(
+      h('h2', {}, pick(a, 'title')),
+      h('p', { class: 'muted' }, bdi(formatDate(a.created_at)), ` · ⏱ ${Math.max(1, Math.ceil(pick(a, 'content').split(/\s+/).length / 200))} min`),
+      pick(a, 'content').split(/\n+/).map((para) => h('p', {}, para))) }, h('span', { i18n: 'landing.read_more' }))))));
+function openModal(...children) {
+  const d = h('dialog', { class: 'reader' }, h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onClick: () => d.close() }, '✕'), ...children);
+  d.addEventListener('close', () => d.remove());
+  document.body.append(d); d.showModal(); applyTranslations(d);
+}
 
 // ---------------------------------------------------------------- laboratories
 const osm = (lat, lon) => `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=16/${lat}/${lon}`;
 section('labs-list', () => api.publicGet('/api/public/labs'),
-  (labs) => h('div', { class: 'grid laboratory-grid' }, labs.map((lab) => h('article', { class: 'card stack laboratory-card' },
+  (labs) => {
+    const where = (l) => (typeof l.latitude === 'number' && typeof l.longitude === 'number' ? `${l.latitude},${l.longitude}` : l.address);
+    const src = (l) => `https://maps.google.com/maps?q=${encodeURIComponent(where(l))}&z=15&output=embed`;
+    const map = h('iframe', { class: 'lab-map', title: 'map', loading: 'lazy', src: src(labs[0]) });
+    const cards = labs.map((lab) => h('article', { class: 'card stack laboratory-card', tabindex: '0',
+      onClick: () => { map.src = src(lab); cards.forEach((c) => c.classList.toggle('selected', c === cards[labs.indexOf(lab)])); },
+      onKeydown: (e) => { if (e.key === 'Enter') e.currentTarget.click(); } },
     h('h3', {}, icon('flask-conical'), ' ', lab.lab_name),
     h('div', { class: 'lab-line' }, icon('map-pin'), h('span', {}, h('strong', { i18n: 'landing.address' }), ': ', lab.address)),
     lab.phone ? h('div', { class: 'lab-line' }, icon('phone'), h('span', { class: 'ltr' }, lab.phone)) : null,
     lab.services ? h('div', { class: 'lab-line' }, icon('list-checks'), h('span', {}, h('strong', { i18n: 'landing.services' }), ': ', lab.services)) : null,
     // A map link is shown only when the laboratory registered real coordinates (nothing is invented).
     typeof lab.latitude === 'number' && typeof lab.longitude === 'number'
-      ? h('a', { href: osm(lab.latitude, lab.longitude), target: '_blank', rel: 'noopener noreferrer', i18n: 'landing.open_map' }) : null))));
+      ? h('a', { href: osm(lab.latitude, lab.longitude), target: '_blank', rel: 'noopener noreferrer', i18n: 'landing.open_map' }) : null));
+    const search = h('input', { type: 'search', class: 'lab-search', placeholder: '🔎', 'aria-label': 'search', onInput: (e) => {
+      const q = e.target.value.toLowerCase();
+      cards.forEach((c) => { c.hidden = !c.textContent.toLowerCase().includes(q); }); } });
+    return h('div', { class: 'lab-explorer' }, h('div', { class: 'stack lab-side' }, search, cards), map);
+  });
 
 // ---------------------------------------------------------------- videos (official external pages)
 section('videos-list', () => api.publicGet('/api/public/videos'),
@@ -47,9 +66,12 @@ section('videos-list', () => api.publicGet('/api/public/videos'),
     h('div', { class: 'video-thumb', 'aria-hidden': 'true' }, icon('play-circle')),
     h('h3', {}, pick(v, 'title')),
     h('span', { class: 'muted ltr' }, new URL(v.video_url).hostname),
+    v.video_url.includes('/api/public/media/') ? h('button', { class: 'btn btn-primary btn-sm', type: 'button',
+      onClick: () => openModal(h('h2', {}, pick(v, 'title')), h('video', { controls: '', autoplay: '', src: v.video_url })) },
+      icon('play-circle'), h('span', { i18n: 'landing.watch_video' })) :
     h('a', { class: 'btn btn-secondary btn-sm', href: v.video_url, target: '_blank', rel: 'noopener noreferrer' },
       icon('external-link'), h('span', { i18n: 'landing.watch_video' })),
-    h('span', { class: 'muted', i18n: 'landing.external_notice' })))));
+    v.video_url.includes('/api/public/media/') ? null : h('span', { class: 'muted', i18n: 'landing.external_notice' })))));
 
 // ---------------------------------------------------------------- public questions: answered list
 const filter = document.getElementById('qa-filter');

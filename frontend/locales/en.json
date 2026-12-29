@@ -33,6 +33,7 @@
     "breadcrumb": "Breadcrumb"
   },
   "nav": {
+    "broadcast": "Announcements & videos",
     "home": "Home",
     "features": "Features",
     "articles": "Articles",
@@ -168,6 +169,7 @@
     "none": "No notifications.",
     "mark_read": "Mark as read",
     "generic": "You have a new notification.",
+    "notif_admin_message": "Administration: {text}",
     "notif_new_lab_request": "New laboratory request #{request_id}.",
     "notif_request_status": "Laboratory request #{request_id} was updated.",
     "notif_result_available": "A new result is available (#{result_id}).",

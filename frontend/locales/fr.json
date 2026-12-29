@@ -33,6 +33,7 @@
     "breadcrumb": "Fil d'Ariane"
   },
   "nav": {
+    "broadcast": "Annonces et vidéos",
     "home": "Accueil",
     "features": "Fonctionnalités",
     "articles": "Articles",
@@ -168,6 +169,7 @@
     "none": "Aucune notification.",
     "mark_read": "Marquer comme lu",
     "generic": "Vous avez une nouvelle notification.",
+    "notif_admin_message": "Administration : {text}",
     "notif_new_lab_request": "Nouvelle demande d'analyse n°{request_id}.",
     "notif_request_status": "La demande d'analyse n°{request_id} a été mise à jour.",
     "notif_result_available": "Un nouveau résultat est disponible (n°{result_id}).",

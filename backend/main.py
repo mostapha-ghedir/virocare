@@ -5,6 +5,7 @@ from slowapi.middleware import SlowAPIMiddleware
 from backend.config import get_settings
 from backend.routers import (admin, appointments, auth_router, doctor, doctor_space, lab, notifications, patient, public,
                              request_threads)
+from backend.routers import admin_extra
 from backend.security.rate_limit import limiter
 from backend.utils.exceptions import register_exception_handlers
 
@@ -37,7 +38,7 @@ async def security_headers(request: Request, call_next):
     return response
 
 
-for r in (public, auth_router, patient, doctor, doctor_space, lab, request_threads, appointments, notifications, admin):
+for r in (public, auth_router, patient, doctor, doctor_space, lab, request_threads, appointments, notifications, admin, admin_extra):
     app.include_router(r.router)
 
 

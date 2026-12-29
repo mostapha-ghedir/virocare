@@ -33,6 +33,7 @@
     "breadcrumb": "مسار التنقل"
   },
   "nav": {
+    "broadcast": "الإشعارات والفيديو",
     "home": "الرئيسية",
     "features": "الميزات",
     "articles": "مقالات",
@@ -168,6 +169,7 @@
     "none": "لا توجد إشعارات.",
     "mark_read": "تعليم كمقروء",
     "generic": "لديك إشعار جديد.",
+    "notif_admin_message": "من الإدارة: {text}",
     "notif_new_lab_request": "طلب تحليل جديد رقم {request_id}.",
     "notif_request_status": "تم تحديث طلب التحليل رقم {request_id}.",
     "notif_result_available": "نتيجة جديدة متاحة (رقم {result_id}).",

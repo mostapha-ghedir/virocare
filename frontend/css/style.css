@@ -469,3 +469,10 @@ body.public-page { background: var(--color-surface); }
 .post-card h2 { margin: 0; font-size: var(--text-lg); }
 .post-card p { margin: 0; }
 .avatar { display: grid; place-items: center; flex: none; width: 36px; height: 36px; color: var(--navy-900); background: linear-gradient(145deg, var(--cyan-400), #9be3ee); border-radius: 50%; font-size: var(--text-sm); font-weight: 750; text-transform: uppercase; }
+
+.reader{width:min(720px,94vw);max-height:88vh;border:0;border-radius:16px;padding:1.5rem 2rem;line-height:1.9}
+.reader::backdrop{background:rgba(5,20,30,.65)}.reader video{width:100%}
+.lab-explorer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:1rem}
+.lab-side{max-height:520px;overflow:auto}.laboratory-card{cursor:pointer}.laboratory-card.selected{outline:2px solid #0f8b8d}
+.lab-search{padding:.6rem;width:100%}.lab-map{width:100%;height:520px;border:0;border-radius:16px}
+@media(max-width:760px){.lab-explorer{grid-template-columns:1fr}.lab-map{height:320px}}
